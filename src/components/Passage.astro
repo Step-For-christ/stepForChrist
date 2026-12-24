@@ -1,0 +1,14 @@
+---
+// A whole reading, with verse numbers and the words of Jesus in red.
+import passages from '../data/passages.json';
+import { redLetters } from '../lib/bible.js';
+const { r } = Astro.props;
+---
+<div class="passage">
+  {passages[r].map(paragraph => <p>{paragraph.map(([n, html]) => <Fragment>{n > 0 && <sup>{n}</sup>}<Fragment set:html={`${redLetters(html)} `} /></Fragment>)}</p>)}
+</div>
+<style>
+  .passage { font: 400 1.28rem/1.62 var(--serif); }
+  .passage p + p { margin-top: .75em; }
+  .passage sup { margin-right: .28em; font: 600 .58em/0 var(--sans); color: var(--quiet); vertical-align: .55em; }
+</style>

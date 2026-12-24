@@ -1,0 +1,8 @@
+---
+// A cross on the water. Its reflection is a set of steps.
+const { cross = '#f4fbf9', steps = '#ffb347' } = Astro.props;
+---
+<svg viewBox="16 8 68 84" aria-hidden="true" focusable="false">
+  <path fill={cross} d="M45.5 13h9v11h11.5v9h-11.5v23h-9v-23h-11.5v-9h11.5z" />
+  <g fill={steps}><rect x="40" y="60" width="20" height="5" rx="2.5" /><rect x="32" y="69.5" width="36" height="6" rx="3" /><rect x="23" y="80" width="54" height="7" rx="3.5" /></g>
+</svg>

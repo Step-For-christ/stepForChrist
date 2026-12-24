@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import Passage from '../components/Passage.astro';
+import { days } from '../data/days.js';
+import { chapterUrl, pretty, redLetters } from '../lib/bible.js';
+---
+<Base title="First Steps: seven days with people who met Jesus" image="first-steps" description="A free seven-day guide. Each day has one short Bible story, one question, one prayer and one thing to do. About ten minutes a day, no sign-up.">
+  <header class="intro night">
+    <div class="wrap">
+      <h1>Seven days. <br />Seven people <br />who met Jesus.</h1>
+      <div>
+        <p class="lead">Each day, read one short story from the Bible. Then there’s a question to think about, a prayer you can use if you want it, and one thing to do.</p>
+        <p class="lead">Give it ten minutes. You don’t have to believe any of it yet.</p>
+        <p class="keep"><a class="button" href="#day-1" data-resume>Start day one</a> <a href="/first-steps.pdf" download="First Steps - Step For Christ.pdf">Get the printable copy (PDF)</a></p>
+      </div>
+    </div>
+  </header>
+
+  <ol class="days">
+    {days.map(d => (
+      <li id={`day-${d.n}`} data-day={d.n}>
+        <div class="wrap">
+          <div class="who">
+            <p class="count">Day {d.n}</p>
+            <h2>{d.line}</h2>
+          </div>
+          <div class="what">
+            <p>{d.story}</p>
+            <details class="read">
+              <summary>Read {d.passage}</summary>
+              <Passage r={d.passage} />
+              <p class="quiet"><a href={chapterUrl(d.passage)}>See the whole chapter</a></p>
+            </details>
+            <figure class="verse">
+              <blockquote cite={chapterUrl(d.verse.r)} set:html={redLetters(d.verse.html)} />
+              <figcaption>{pretty(d.verse.r)}</figcaption>
+            </figure>
+            <h3>Think about it</h3>
+            <p>{d.question}</p>
+            <h3>Pray it, if you mean it</h3>
+            <p>{d.prayer}</p>
+            <h3>Do it today</h3>
+            <p>{d.step}</p>
+            <button type="button" class="done" aria-pressed="false" hidden><svg viewBox="0 0 80 40" aria-hidden="true"><ellipse cx="40" cy="20" rx="9" ry="4" /><ellipse cx="40" cy="20" rx="22" ry="10" /><ellipse cx="40" cy="20" rx="37" ry="17" /></svg><span>I took this step</span></button>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <section class="after">
+    <div class="wrap">
+      <h2>What now?</h2>
+      <p class="lead">Keep going. The Gospel of John is the best place to spend the next three weeks: 21 chapters, one a day. And don’t do it by yourself. Find a church that opens the Bible and will let you ask questions.</p>
+      <p><a class="button" href="/become-a-christian/">I believe this. What do I do?</a></p>
+      <p><a href="/questions/">I still have questions</a></p>
+    </div>
+  </section>
+</Base>
+<script>
+  // Progress stays on this device. Nothing is sent anywhere.
+  const key = 'first-steps';
+  const read = () => { try { return new Set<number>(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set<number>(); } };
+  const taken = read();
+  const days = [...document.querySelectorAll<HTMLElement>('[data-day]')];
+  const resume = document.querySelector<HTMLAnchorElement>('[data-resume]')!;
+  const names = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+  function show() {
+    for (const day of days) {
+      const on = taken.has(+day.dataset.day!);
+      const button = day.querySelector('button')!;
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(on));
+      day.classList.toggle('taken', on);
+    }
+    const next = days.find(d => !taken.has(+d.dataset.day!));
+    const n = next ? +next.dataset.day! : 0;
+    resume.href = next ? `#day-${n}` : '/become-a-christian/';
+    resume.textContent = !next ? 'You finished. What’s next?' : taken.size ? `Go to day ${names[n - 1]}` : 'Start day one';
+  }
+  for (const day of days) day.querySelector('button')!.addEventListener('click', () => {
+    const n = +day.dataset.day!;
+    taken.has(n) ? taken.delete(n) : taken.add(n);
+    try { localStorage.setItem(key, JSON.stringify([...taken])); } catch {}
+    show();
+  });
+  show();
+</script>
+<style>
+  .intro { padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 8vw, 7rem); }
+  .intro .wrap { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  h1 { font-size: clamp(2.9rem, 1.2rem + 6.6vw, 6.6rem); line-height: .92; }
+  @media (min-width: 60rem) { .intro .wrap { grid-template-columns: 1.3fr 1fr; } h1 { font-size: min(6.5rem, 7vw); } }
+  .lead + .lead { margin-top: 1rem; }
+  .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
+
+  .days li { padding-block: clamp(3.2rem, 8vw, 6.5rem); scroll-margin-top: 0; }
+  .days li:nth-child(even) { background: #fff; }
+  .days .wrap { display: grid; gap: 1.8rem clamp(2rem, 6vw, 6rem); }
+  @media (min-width: 60rem) { .days .wrap { grid-template-columns: 1fr 1.25fr; } .who { position: sticky; top: 3rem; align-self: start; } }
+  .count { font-size: 1.25rem; font-weight: 700; font-stretch: 85%; color: var(--quiet); margin-bottom: .5rem; }
+  .who h2 { font-size: clamp(2.4rem, 1.2rem + 4.6vw, 5rem); line-height: .95; }
+  .what { max-width: var(--measure); }
+  .read { margin-top: 1.4rem; border-block: 1px solid var(--line); }
+  .read summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .95rem; font-weight: 700; font-size: 1.2rem; cursor: pointer; list-style: none; }
+  .read summary::-webkit-details-marker { display: none; }
+  .read summary::after { content: ""; flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat, linear-gradient(currentColor 0 0) center / 3px 100% no-repeat; }
+  .read[open] summary::after { background-size: 100% 3px, 0 0; }
+  .read summary:hover { text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .2em; }
+  .read .quiet { padding-block: .8rem 1.3rem; font-size: 1rem; }
+  .what h3 { margin: 1.7rem 0 .4rem; }
+  .done { display: inline-flex; align-items: center; gap: .9rem; margin-top: 2.2rem; min-height: 3.4rem; padding: .6rem 1.5rem .6rem 1.1rem; border: 2px solid var(--sea); border-radius: 99px; background: none; color: var(--ink); font: 700 1.0625rem/1.2 var(--sans); font-stretch: 92%; cursor: pointer; }
+  .done[hidden] { display: none; }
+  .done svg { width: 2.9rem; fill: none; stroke: var(--sea); stroke-width: 3.5; overflow: visible; }
+  .done ellipse { transform-origin: 40px 20px; transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+  .done ellipse:nth-child(1) { fill: var(--sea); }
+  .done ellipse:nth-child(2) { transform: scale(.8); opacity: .38; }
+  .done ellipse:nth-child(3) { transform: scale(.25); opacity: 0; }
+  .done:hover { background: rgb(14 74 85 / .08); }
+  .done[aria-pressed="true"] { background: var(--dawn); border-color: var(--dawn); }
+  .done[aria-pressed="true"] ellipse { transform: none; opacity: 1; }
+  .done[aria-pressed="true"] ellipse:nth-child(3) { opacity: .5; transition-delay: .1s; }
+
+  .after { background: var(--dawn); padding-block: clamp(3.5rem, 9vw, 7rem); }
+  .after .wrap { display: grid; gap: 1.5rem; justify-items: start; }
+  .after h2 { font-size: clamp(2.6rem, 1.2rem + 6vw, 6rem); }
+</style>

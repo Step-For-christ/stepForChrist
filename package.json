@@ -1,0 +1,30 @@
+{
+  "name": "stepforchrist",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4390",
+    "check": "node scripts/check-verses.mjs",
+    "build": "node scripts/check-verses.mjs && astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4390",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "guide": "node channel/studio/guide.mjs",
+    "art": "node channel/studio/make.mjs",
+    "board": "node channel/studio/board.mjs",
+    "short": "node channel/studio/short.mjs",
+    "kit": "uv run --quiet --with markdown-it-py --with pillow python channel/studio/page.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/frank-ruhl-libre": "^5.3.1",
+    "@fontsource/gentium-book-plus": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}

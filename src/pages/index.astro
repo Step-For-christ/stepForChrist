@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Short from '../components/Short.astro';
+import Q from '../components/Q.astro';
+import J from '../components/J.astro';
+import { days } from '../data/days.js';
+import { site, videos } from '../data/site.js';
+const questions = (await getCollection('questions')).sort((a, b) => a.data.order - b.data.order);
+const rows = [
+  ...questions.map(q => ({ say: q.data.objection, text: q.data.short, href: `/questions/${q.id}/`, link: q.data.title })),
+  { say: 'I’ve done too much for God to want me.', text: 'While He was dying, Jesus promised paradise to a criminal on the next cross. The man had a few hours left and no time to fix one thing. He asked, and Jesus said yes.', href: '/become-a-christian/', link: 'How to become a Christian' },
+  { say: 'I wouldn’t know where to start.', text: 'Start with one story. It takes about ten minutes. Read another one tomorrow. In a week you’ll have met seven people who met Jesus, and you can decide for yourself what you think of Him.', href: '/first-steps/', link: 'The seven-day guide' }
+];
+const schema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: site.url, logo: `${site.url}/icon-512.png`, sameAs: [site.channel] },
+  { '@type': 'WebSite', '@id': `${site.url}/#site`, name: site.name, url: site.url, publisher: { '@id': `${site.url}/#org` } }
+] };
+---
+<Base bare title="Step For Christ: straight answers about Jesus" description="Hard questions about Jesus, answered with the actual verses. Plus a free seven-day guide for anyone who wants to take a first step toward Him." schema={schema}>
+  <section class="hero night">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Come.</h1>
+    <div class="shore">
+      <p class="big">One word from Jesus got Peter out of the boat.</p>
+      <div>
+        <p>It was the middle of the night, the wind was against them, and they were a long way from land. He went anyway. <a href="https://biblehub.com/bsb/matthew/14.htm">Matthew 14</a></p>
+        <a class="button" href="/first-steps/">Take the first step</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="boat wrap" aria-labelledby="boat">
+    <h2 id="boat">What’s keeping you in the boat?</h2>
+    <p class="lead">Open the one that sounds like you. You’ll get a straight answer, the verses it comes from, and the best argument against it.</p>
+    <div class="rows">
+      {rows.map(row => (
+        <details name="boat">
+          <summary><span class="big">{row.say}</span><svg viewBox="0 0 80 40" aria-hidden="true"><ellipse cx="40" cy="20" rx="9" ry="4" /><ellipse cx="40" cy="20" rx="22" ry="10" /><ellipse cx="40" cy="20" rx="37" ry="17" /></svg></summary>
+          <div><p>{row.text}</p><p><a href={row.href}>{row.link}</a></p></div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="watch night">
+    <div class="wrap">
+      <div>
+        <h2>One question. One minute.</h2>
+        <p class="lead">Each video takes one hard question and puts the actual verses on the screen. Then it’s over, and you can go read them yourself.</p>
+        <p><a class="button" href={site.subscribe}>Subscribe on YouTube</a></p>
+      </div>
+      {Object.keys(videos).map(id => <Short id={id} />)}
+    </div>
+  </section>
+
+  <section class="seven">
+    <div class="wrap">
+      <h2>Which one are you?</h2>
+      <p class="lead">Seven people met Jesus, and every one of them was carrying something. Spend ten minutes a day with them for a week. It’s free, and nobody will ask for your email.</p>
+      <ol>
+        {days.map(d => <li style={`--n:${d.n}`}><a class="big" href={`/first-steps/#day-${d.n}`}>{d.line}</a></li>)}
+      </ol>
+      <p><a class="button" href="/first-steps/">Start day one</a></p>
+    </div>
+  </section>
+
+  <section class="shoreline">
+    <div class="wrap">
+      <p class="again"><Q r="John 21:12"><J>“Come, have breakfast,”</J> Jesus said to them.</Q></p>
+      <div>
+        <p>Peter started to sink that night, and Jesus caught him. Later he swore that he didn’t even know Him. Then, early one morning after the resurrection, Jesus made him breakfast on the beach and said it again. <a href="https://biblehub.com/bsb/john/21.htm">John 21:12</a></p>
+        <p><strong>If you’ve tried this before and gone under, He’s still saying it.</strong></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>import '../scripts/hero.js';</script>
+<style>
+  :global(.top.bare) { position: absolute; inset: 0 0 auto; z-index: 2; background: none; }
+
+  .hero { position: relative; height: 100svh; min-height: 34rem; max-height: 72rem; overflow: hidden; background: linear-gradient(#063441, #0f5461 calc(var(--line) - 5%), #c99a55 var(--line), #0d4a56 calc(var(--line) + 1%), #042a35); --size: min(34vw, 40svh); --line: 47%; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; opacity: 0; transition: opacity .6s; }
+  .hero canvas.lit { opacity: 1; }
+  .hero h1 { position: absolute; inset-inline: 0; bottom: calc(100% - var(--line) - .1335em); text-align: center; font: 700 var(--size)/1 var(--serif); letter-spacing: -.035em; color: #ff4d3a; pointer-events: none; }
+  .shore { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; gap: 1.4rem 3rem; padding: 0 var(--edge) clamp(1.6rem, 4svh, 3rem); }
+  .shore > .big { font-size: clamp(2rem, 1.2rem + 2.3vw, 3.4rem); max-width: 11em; }
+  .shore > div { max-width: 21rem; display: grid; gap: 1rem; justify-items: start; font-size: 1.0625rem; line-height: 1.5; }
+  @media (max-width: 52rem) {
+    .hero { --line: 40%; }
+    .shore { flex-direction: column; align-items: start; }
+    .shore > .big { font-size: clamp(1.9rem, 9.2vw, 2.8rem); }
+  }
+
+  .boat { padding-block: clamp(4.5rem, 11vw, 9rem); }
+  .boat h2, .seven h2 { font-size: clamp(2.6rem, 1.2rem + 6vw, 6.2rem); line-height: .94; }
+  .boat .lead, .seven .lead { margin-top: 1.4rem; }
+  .rows { margin-top: clamp(2rem, 5vw, 4rem); border-top: 2px solid var(--line); }
+  details { border-bottom: 2px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: clamp(1rem, 1.8vw, 1.5rem); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .big { font-size: clamp(1.55rem, 1.1rem + 1.9vw, 2.7rem); font-weight: 700; line-height: 1.06; }
+  summary svg { flex: none; width: clamp(3rem, 5vw, 5rem); fill: none; stroke: var(--sea); stroke-width: 3; overflow: visible; }
+  summary ellipse { transform-origin: 40px 20px; transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .5s; }
+  summary ellipse:nth-child(1) { fill: var(--sea); }
+  summary ellipse:nth-child(2) { transform: scale(.82); opacity: .38; }
+  summary ellipse:nth-child(3) { transform: scale(.3); opacity: 0; }
+  summary:hover ellipse:nth-child(2), [open] ellipse:nth-child(2) { transform: none; opacity: 1; }
+  [open] ellipse:nth-child(3) { transform: none; opacity: .5; transition-delay: .08s; }
+  details > div { display: grid; gap: .9rem; max-width: 42rem; padding: 0 0 2rem; }
+  details > div a { font-weight: 700; }
+  details::details-content { height: 0; overflow: clip; transition: height .38s cubic-bezier(.2, .8, .2, 1), content-visibility .38s allow-discrete; }
+  details[open]::details-content { height: auto; }
+
+  .watch { padding-block: clamp(4.5rem, 10vw, 8rem); }
+  .watch .wrap { display: grid; gap: 2.5rem clamp(1.5rem, 3vw, 3rem); align-items: center; }
+  .watch .lead { margin-block: 1.4rem 2rem; }
+  .watch :global(.short) { width: 100%; max-width: 21rem; }
+  @media (min-width: 58rem) { .watch .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); } .watch :global(.short:nth-of-type(2)) { margin-top: 5rem; } .watch :global(.short:nth-of-type(1)) { margin-bottom: 5rem; } }
+  @media (max-width: 57.99rem) { .watch .wrap { grid-template-columns: 1fr 1fr; } .watch .wrap > div { grid-column: 1 / -1; } }
+
+  .seven { background: var(--dawn); padding-block: clamp(4.5rem, 11vw, 9rem) clamp(3rem, 7vw, 6rem); }
+  .seven ol { margin-block: clamp(2.2rem, 5vw, 4rem) 2.6rem; display: grid; gap: .5rem; }
+  /* Each line is a step closer, so each line is larger. */
+  .seven li a { display: inline-block; padding-block: .1em; font-size: calc((1.35rem + 1.3vw) * (.86 + var(--n) * .15)); font-weight: 750; line-height: 1.02; text-decoration: none; }
+  .seven li a:hover, .seven li a:focus-visible { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+
+  .shoreline { background: linear-gradient(#ffb347, rgb(255 179 71 / 0) 30%), linear-gradient(rgb(4 34 44 / 0) 78%, #04222c), var(--dawn) url('/art/dawn.webp') center bottom / cover no-repeat; padding-block: clamp(3rem, 8vw, 7rem) clamp(17rem, 34vw, 32rem); }
+  .shoreline .wrap { display: grid; gap: 1.8rem; }
+  .again { font-size: clamp(2.7rem, 1rem + 7.4vw, 7.4rem); line-height: 1.02; letter-spacing: -.022em; text-wrap: balance; }
+  .again :global(.j) { color: #b3150f; }
+  .shoreline .wrap > div { max-width: 40rem; display: grid; gap: 1rem; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3rem); }
+</style>

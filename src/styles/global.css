@@ -1,0 +1,94 @@
+@font-face { font-family: "Archivo"; src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Gentium Book Plus"; src: url("@fontsource/gentium-book-plus/files/gentium-book-plus-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gentium Book Plus"; src: url("@fontsource/gentium-book-plus/files/gentium-book-plus-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+/* Serif is Scripture. Sans is us. Red is Jesus. */
+:root {
+  --deep: #04222c;
+  --sea: #0e4a55;
+  --spray: #edf3f1;
+  --dawn: #ffb347;
+  --ink: #07272f;
+  --quiet: #3d5c63;
+  --red: #c8201a;
+  --line: rgb(14 74 85 / .22);
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Gentium Book Plus", Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --edge: max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter)));
+  --measure: 38rem;
+}
+.night {
+  --ink: #f1f8f6;
+  --quiet: #a9c3c6;
+  --red: #ff6b57;
+  --line: rgb(169 195 198 / .28);
+  background: var(--deep);
+  color: var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; interpolate-size: allow-keywords; }
+body { margin: 0; background: var(--spray); color: var(--ink); font: 400 1.125rem/1.62 var(--sans); font-stretch: 100%; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, figure, blockquote, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3, .big { font-weight: 800; font-stretch: 74%; line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 1.3rem + 3.4vw, 4rem); }
+h3 { font-size: clamp(1.35rem, 1.15rem + .8vw, 1.75rem); line-height: 1.12; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .16em; }
+img, video, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--dawn); color: #07272f; }
+[id] { scroll-margin-top: 1.5rem; }
+
+.wrap { padding-inline: var(--edge); }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; background: var(--dawn); color: #07272f; padding: .7rem 1rem; }
+.skip:focus { top: 1rem; }
+.lead { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.45rem); line-height: 1.5; max-width: 34em; }
+.quiet { color: var(--quiet); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.button { display: inline-flex; align-items: center; min-height: 3.25rem; padding: .7rem 1.5rem; border: 0; border-radius: 99px; background: #04222c; color: #f4fbf9; font: 700 1.0625rem/1.2 var(--sans); font-stretch: 92%; text-decoration: none; cursor: pointer; }
+.button:hover { background: #0e4a55; }
+.night .button { background: var(--dawn); color: #07272f; }
+.night .button:hover { background: #ffc66f; }
+.button:active { translate: 0 1px; }
+
+/* Header */
+.top { display: flex; align-items: center; gap: 1rem clamp(1rem, 3vw, 2.4rem); padding: 1.1rem var(--edge); }
+.top a { text-decoration: none; }
+.top a:hover, .top a[aria-current] { text-decoration: underline; text-decoration-thickness: .12em; }
+.brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-weight: 800; font-stretch: 78%; font-size: 1.3rem; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.top .brand:hover { text-decoration: none; }
+.brand svg { width: 2.3rem; height: 2.3rem; flex: none; }
+.top nav { display: flex; gap: clamp(1rem, 2.6vw, 2.1rem); font-size: 1.0625rem; font-weight: 550; }
+.top nav a { padding-block: .6rem; white-space: nowrap; }
+@media (max-width: 46rem) { .top .more { display: none; } .top nav { font-size: 1rem; } }
+@media (max-width: 26rem) { .brand { font-size: 1.1rem; gap: .45rem; } .brand svg { width: 1.9rem; height: 1.9rem; } .top nav { gap: .9rem; font-size: .95rem; } }
+@media (max-width: 22rem) { .top { gap: .6rem; } .brand { font-size: 1rem; } .brand svg { width: 1.7rem; height: 1.7rem; } .top nav { gap: .7rem; font-size: .9rem; } }
+
+/* Scripture */
+.verse { margin-block: 1.7rem; }
+.verse blockquote { font: 400 clamp(1.42rem, 1.2rem + 1vw, 1.95rem)/1.42 var(--serif); letter-spacing: -.003em; text-wrap: pretty; hanging-punctuation: first; }
+.verse figcaption { margin-top: .55rem; font-size: 1rem; color: var(--quiet); }
+.verse figcaption a { text-decoration-color: var(--line); }
+.scripture { font-family: var(--serif); }
+.j { color: var(--red); font-family: var(--serif); }
+
+/* Footer */
+.foot { padding-block: clamp(3rem, 6vw, 5rem) 2.5rem; font-size: 1rem; line-height: 1.55; }
+.foot .wrap { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.foot ul { display: grid; gap: .25rem; }
+.foot li a { display: inline-block; padding-block: .3rem; }
+.foot a { text-decoration-color: var(--line); }
+.key { font-size: 1.45rem; line-height: 1.35; }
+.key .scripture { font-size: 1.12em; }
+.key .us { font-weight: 700; font-stretch: 85%; }
+.foot .small { grid-column: 1 / -1; color: var(--quiet); font-size: .9375rem; max-width: 60rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,8 @@
+---
+import { chapterUrl, pretty } from '../lib/bible.js';
+const { r } = Astro.props;
+---
+<figure class="verse">
+  <blockquote cite={chapterUrl(r)}><slot /></blockquote>
+  <figcaption><a href={chapterUrl(r)}>{pretty(r)}</a></figcaption>
+</figure>

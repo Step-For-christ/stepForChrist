@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Verse from '../components/Verse.astro';
+import J from '../components/J.astro';
+---
+<Base noindex title="Page not found" description="That page isn’t here.">
+  <section class="wrap page">
+    <h1>That page isn’t here.</h1>
+    <p class="lead">Being lost isn’t the end of the story, though.</p>
+    <Verse r="Luke 19:10"><J>“For the Son of Man came to seek and to save the lost.”</J></Verse>
+    <p><a class="button" href="/">Go to the homepage</a></p>
+  </section>
+</Base>
+<style>
+  .page { padding-block: clamp(4rem, 10vw, 8rem); }
+  h1 { font-size: clamp(2.8rem, 1.2rem + 6.6vw, 6.8rem); line-height: .92; margin-bottom: 1.4rem; }
+</style>

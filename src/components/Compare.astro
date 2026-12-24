@@ -1,0 +1,15 @@
+---
+import { chapterUrl } from '../lib/bible.js';
+const { rows } = Astro.props;
+---
+<table class="compare">
+  <thead><tr><th scope="col">Isaiah, before Jesus</th><th scope="col">What happened to Jesus</th></tr></thead>
+  <tbody>
+    {rows.map(([a, ar, b, br]) => (
+      <tr>
+        <td><strong>{a}</strong> <a href={chapterUrl(ar)}>{ar}</a></td>
+        <td>{b} <a href={chapterUrl(br)}>{br}</a></td>
+      </tr>
+    ))}
+  </tbody>
+</table>

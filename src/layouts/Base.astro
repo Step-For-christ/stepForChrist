@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+import { site } from '../data/site.js';
+import serif from '@fontsource/gentium-book-plus/files/gentium-book-plus-latin-700-normal.woff2?url';
+import sans from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+const { title, description, image = 'home', bare = false, noindex = false, schema, type = 'website' } = Astro.props;
+const full = title.includes(site.name) ? title : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const path = Astro.url.pathname;
+const here = href => (path.startsWith(href) ? 'page' : undefined);
+const card = `${site.url}/og/${image}.jpg`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#04222c" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    {bare && <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />}
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class:list={['top', 'night', { bare }]}>
+      <a class="brand" href="/" aria-label="Step For Christ home"><Mark /><span>Step For Christ</span></a>
+      <nav aria-label="Main">
+        <a href="/questions/" aria-current={here('/questions/')}>Questions</a>
+        <a href="/first-steps/" aria-current={here('/first-steps/')}>First Steps</a>
+        <a class="more" href="/about/" aria-current={here('/about/')}>About</a>
+        <a class="more" href={site.channel}>YouTube</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot night">
+      <div class="wrap">
+        <p class="key"><span class="scripture">Serif is Scripture.</span><br /><span class="us">Sans is us.</span><br /><span class="j">Red is Jesus.</span></p>
+        <ul>
+          <li><a href="/questions/">Hard questions, straight answers</a></li>
+          <li><a href="/first-steps/">First Steps, a free seven-day guide</a></li>
+          <li><a href="/become-a-christian/">How to become a Christian</a></li>
+          <li><a href="/about/">What we believe</a></li>
+          <li><a href={site.subscribe}>Subscribe on YouTube</a></li>
+        </ul>
+        <p>Having the worst night of your life? In the US, call or text <a href="tel:988">988</a>. Anywhere else, <a href="https://findahelpline.com">find a line near you</a>.</p>
+        <p class="small">Scripture is from the <a href="https://berean.bible">Berean Standard Bible</a>, which is in the public domain. You can copy it, print it and give it away, and we hope you do.</p>
+      </div>
+    </footer>
+  </body>
+</html>

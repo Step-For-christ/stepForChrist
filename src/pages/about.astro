@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Verse from '../components/Verse.astro';
+import { site } from '../data/site.js';
+---
+<Base title="About Step For Christ" image="home" description="Who we’re for, what we believe, and how we check what we say. Every Bible quote on this site is matched word for word against the text.">
+  <article class="wrap page">
+    <h1>For the person sitting in the boat.</h1>
+    <p class="lead">Step For Christ is a small YouTube channel and website. It’s for people who are curious about Jesus and have real questions, and for the friends they ask at one in the morning.</p>
+
+    <section>
+      <h2>How we try to do it</h2>
+      <Verse r="1 Peter 3:15">Always be prepared to give a defense to everyone who asks you the reason for the hope that is in you. But respond with gentleness and respect</Verse>
+      <p>We’d like to win you, not just an argument. So we tell you when an objection is a good one. We don’t mock other faiths, or people who have none. When Christians disagree with each other about something, we say so.</p>
+    </section>
+
+    <section>
+      <h2>How to read this site</h2>
+      <p class="key"><span class="scripture">Serif is Scripture.</span> <span class="us">Sans is us.</span> <span class="j">Red is Jesus.</span></p>
+      <p>You should never have to guess whose words you’re reading. If a line is set in the book type, it’s from the Bible. If it’s red, Jesus said it. Everything else is only us, and we can be wrong.</p>
+    </section>
+
+    <section>
+      <h2>How we check it</h2>
+      <p>Bible quotes come from the <a href="https://berean.bible">Berean Standard Bible</a>. Before this site can be published, a program compares every verse on it with the original text and stops if one word is off. Historical claims link to where they come from, so you can look for yourself.</p>
+      <p>We use AI tools to help with research, writing, artwork and narration. We’d rather tell you that than have you wonder. If you catch a mistake, leave a comment on <a href={site.channel}>any video</a> and we’ll fix it.</p>
+    </section>
+
+    <section>
+      <h2>What we believe</h2>
+      <p>What Christians everywhere have believed from early on. We hold to the Nicene Creed, which churches have said together since the fourth century.</p>
+      <div class="creed">
+        <p>We believe in one God, the Father Almighty, Maker of heaven and earth, and of all things visible and invisible.</p>
+        <p>And in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all worlds; God of God, Light of Light, very God of very God; begotten, not made, being of one substance with the Father, by whom all things were made.</p>
+        <p>Who, for us men and for our salvation, came down from heaven, and was incarnate by the Holy Spirit of the Virgin Mary, and was made man; and was crucified also for us under Pontius Pilate; He suffered and was buried; and the third day He rose again, according to the Scriptures; and ascended into heaven, and sits on the right hand of the Father; and He shall come again, with glory, to judge the living and the dead; whose kingdom shall have no end.</p>
+        <p>And we believe in the Holy Spirit, the Lord and Giver of Life; who proceeds from the Father and the Son; who with the Father and the Son together is worshipped and glorified; who spoke by the prophets.</p>
+        <p>And we believe in one holy catholic and apostolic Church. We acknowledge one baptism for the remission of sins; and we look for the resurrection of the dead, and the life of the world to come. Amen.</p>
+      </div>
+      <p class="quiet">Here “catholic” means the whole church, everywhere. Orthodox churches say the creed without the words “and the Son.”</p>
+    </section>
+
+    <section>
+      <h2>What this isn’t</h2>
+      <p>It isn’t a church, and it can’t be yours. Please find one. It also isn’t counseling. If you’re in danger or thinking about hurting yourself, call or text <a href="tel:988">988</a> in the US, or <a href="https://findahelpline.com">find a line in your country</a>.</p>
+    </section>
+  </article>
+</Base>
+<style>
+  .page { padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.8rem, 1.2rem + 6.6vw, 6.8rem); line-height: .92; max-width: 9em; margin-bottom: 1.6rem; }
+  section { margin-top: clamp(3rem, 7vw, 5rem); max-width: 48rem; }
+  h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem); margin-bottom: 1.1rem; }
+  section > p { max-width: var(--measure); }
+  section > p + p, .creed, .creed + p { margin-top: 1.05rem; }
+  .key { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); max-width: none !important; }
+  .creed { display: grid; gap: .9rem; padding: 1.6rem 1.8rem; background: #fff; border-radius: 1rem; }
+</style>

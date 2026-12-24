@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Verse from '../components/Verse.astro';
+import J from '../components/J.astro';
+---
+<Base title="How to become a Christian" image="become-a-christian" description="You don’t have to clean yourself up first. What Christians believe Jesus did, how to say yes to Him, and what to do tomorrow, in plain words.">
+  <article>
+    <header class="intro night">
+      <div class="wrap">
+        <h1>You don’t have to clean yourself up first.</h1>
+        <p class="lead">If you’ve decided that God wouldn’t want you, look at who Jesus spent His time with. People complained about it.</p>
+        <Verse r="Luke 15:2">“This man welcomes sinners and eats with them.”</Verse>
+      </div>
+    </header>
+
+    <div class="wrap told">
+      <section>
+        <h2>You were made by someone who loves you</h2>
+        <p>You aren’t an accident. God made you to know Him and to be known by Him. A lot of what we’re hungry for is that.</p>
+      </section>
+      <section>
+        <h2>Something is broken, and we’re all part of it</h2>
+        <Verse r="Romans 3:23">all have sinned and fall short of the glory of God</Verse>
+        <p>You already know this one. It’s the thing you said that you can’t take back, and the good you knew to do and didn’t. The Bible calls it sin. It separates us from God, and we can’t work it off.</p>
+      </section>
+      <section>
+        <h2>So Jesus came and paid for it Himself</h2>
+        <Verse r="Romans 5:8">But God proves His love for us in this: While we were still sinners, Christ died for us.</Verse>
+        <p>Look at when. It wasn’t after we’d improved. He took what our sin deserved, on the cross, on purpose. Three days later He was alive again, which is how you know that it worked.</p>
+      </section>
+      <section>
+        <h2>He offers it to you as a gift</h2>
+        <Verse r="Ephesians 2:8-9">For it is by grace you have been saved through faith, and this not from yourselves; it is the gift of God, not by works, so that no one can boast.</Verse>
+        <p>You can’t earn a gift. You can only take it or leave it. Taking it means turning around: you stop running your life without God, and you trust Jesus with it instead.</p>
+      </section>
+      <section>
+        <h2>You can talk to Him right now</h2>
+        <Verse r="Romans 10:9">if you confess with your mouth, “Jesus is Lord,” and believe in your heart that God raised Him from the dead, you will be saved.</Verse>
+        <p>There aren’t any magic words. God isn’t grading the prayer. Use your own, or borrow these.</p>
+        <p class="prayer">Jesus, I believe You died for me and rose again. I’ve sinned, and I can’t fix it. Please forgive me. I’m done running my own life. You’re my Lord now. Teach me to follow You. Amen.</p>
+      </section>
+    </div>
+
+    <section class="tomorrow">
+      <div class="wrap">
+        <h2>If you just prayed that</h2>
+        <p class="lead">Welcome home. This is what heaven is doing.</p>
+        <Verse r="Luke 15:10"><J>“In the same way, I tell you, there is joy in the presence of God’s angels over one sinner who repents.”</J></Verse>
+        <ol>
+          <li><h3>Tell somebody today</h3><p>Pick a Christian you trust, or the person who sent you here. Saying it out loud matters.</p></li>
+          <li><h3>Start reading</h3><p>Open the Gospel of John, or use <a href="/first-steps/">the seven-day guide</a>. Ten minutes is plenty.</p></li>
+          <li><h3>Find a church this Sunday</h3><p>A website can’t be your church. You need people who know your name, teach from the Bible, and show up when things go wrong. Ask them about being baptized.</p></li>
+          <li><h3>Expect some bad days</h3><p>You’ll doubt, and you’ll mess up. Peter did both. When it happens, go straight back to Jesus.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap unsure">
+      <h2>Not there yet?</h2>
+      <p class="lead">That’s all right. Nobody should talk you into this. Bring <a href="/questions/">your hardest question</a>, or read about <a href="/first-steps/">seven people who met Him</a>, and tell Jesus honestly where you are.</p>
+    </section>
+  </article>
+</Base>
+<style>
+  .intro { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem); }
+  h1 { font-size: clamp(2.8rem, 1.2rem + 6.6vw, 6.8rem); line-height: .92; max-width: 9.5em; margin-bottom: 1.6rem; }
+  .told { padding-block: clamp(3.5rem, 8vw, 7rem); display: grid; gap: clamp(3rem, 7vw, 5.5rem); }
+  @media (min-width: 60rem) { .told section { display: grid; grid-template-columns: 1fr 1.35fr; column-gap: clamp(2rem, 6vw, 6rem); } .told h2 { grid-row: 1 / span 4; } .told section > :global(*:not(h2)) { grid-column: 2; } .told section :global(.verse) { margin-top: 0; } }
+  .told h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem); }
+  .told p { max-width: var(--measure); margin-top: 1rem; }
+  .told section > p:first-of-type { margin-top: 0; }
+  @media (max-width: 59.99rem) { .told section > p:first-of-type { margin-top: 1rem; } }
+  .prayer { padding: 1.5rem 1.7rem; background: #fff; border-radius: 1rem; font-size: 1.3rem; line-height: 1.5; }
+  .tomorrow { background: var(--dawn); padding-block: clamp(3.5rem, 8vw, 7rem); --quiet: #07272f; --red: #9d120c; }
+  .tomorrow h2, .unsure h2 { font-size: clamp(2.4rem, 1.2rem + 5.2vw, 5.4rem); margin-bottom: 1rem; }
+  .tomorrow :global(.verse) { max-width: 46rem; }
+  .tomorrow ol { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); margin-top: 3rem; }
+  .tomorrow h3 { margin-bottom: .4rem; }
+  .tomorrow li p { max-width: 32em; }
+  .unsure { padding-block: clamp(3.5rem, 8vw, 6rem); }
+</style>

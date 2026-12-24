@@ -1,0 +1,111 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Verse from '../../components/Verse.astro';
+import J from '../../components/J.astro';
+import Step from '../../components/Step.astro';
+import Pushbacks from '../../components/Pushbacks.astro';
+import Pushback from '../../components/Pushback.astro';
+import Compare from '../../components/Compare.astro';
+import Help from '../../components/Help.astro';
+import Short from '../../components/Short.astro';
+import { site } from '../../data/site.js';
+export async function getStaticPaths() {
+  return (await getCollection('questions')).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { title, short, opening = short, description, minutes, sources, next, video } = entry.data;
+const { Content } = await render(entry);
+const after = await getEntry('questions', next);
+const url = `${site.url}/questions/${entry.id}/`;
+const schema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Article', headline: title, description, url, image: `${site.url}/og/${entry.id}.jpg`, inLanguage: 'en', author: { '@type': 'Organization', name: site.name, url: site.url }, publisher: { '@type': 'Organization', name: site.name, logo: `${site.url}/icon-512.png` } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Questions', item: `${site.url}/questions/` }, { '@type': 'ListItem', position: 2, name: title, item: url }] }
+] };
+---
+<Base title={title} description={description} image={entry.id} schema={schema} type="article">
+  <article>
+    <header class="ask night">
+      <div class:list={['wrap', { film: video }]}>
+        <div>
+          <h1>{title}</h1>
+          <p class="lead">{opening}</p>
+          <p class="quiet">A {minutes}-minute read. The verses are quoted from the Berean Standard Bible, and each one links to its whole chapter.</p>
+          <button class="button send" type="button" hidden>Send this to a friend</button>
+        </div>
+        {video && <Short id={video} />}
+      </div>
+    </header>
+    <div class="wrap body">
+      <Content components={{ Verse, J, Step, Pushbacks, Pushback, Compare, Help }} />
+      <section class="sources">
+        <h2>Check it yourself</h2>
+        <ul>{sources.map(s => <li><a href={s.url}>{s.title}</a>{s.note && <span>{s.note}</span>}</li>)}</ul>
+      </section>
+    </div>
+    <nav class="onward" aria-label="Keep going">
+      <div class="wrap">
+        <p class="big"><a href={`/questions/${next}/`}>{after.data.title}</a></p>
+        <p>That’s the next question. Or, if you’d like to meet Jesus for yourself, <a href="/first-steps/">start the seven-day guide</a>.</p>
+      </div>
+    </nav>
+  </article>
+</Base>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.send');
+  if (button && (navigator.share || navigator.clipboard)) {
+    const label = button.textContent;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const data = { title: document.querySelector('h1')!.textContent!, url: location.origin + location.pathname };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(data.url); button.textContent = 'Link copied'; setTimeout(() => (button.textContent = label), 2500); }
+      } catch {}
+    });
+  }
+</script>
+<style is:global>
+  .ask { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem); }
+  .ask .film { display: grid; gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  @media (min-width: 58rem) { .ask .film { grid-template-columns: minmax(0, 1fr) minmax(0, 18.5rem); } }
+  .ask .short { max-width: 18.5rem; width: 100%; }
+  .ask h1 { font-size: clamp(2.7rem, 1.2rem + 6vw, 6rem); line-height: .93; margin-bottom: 1.6rem; max-width: 10em; }
+  .ask .quiet { margin-top: 1.4rem; max-width: 34em; font-size: 1rem; }
+  .ask .send { margin-top: 1.7rem; }
+
+  .body { padding-block: clamp(3rem, 7vw, 6rem); counter-reset: step; }
+  .body > * { max-width: 54rem; margin-inline: auto; }
+  .body p:not(.verse p), .body ul { max-width: var(--measure); }
+  .body p + p, .body ul + p, .body p + ul { margin-top: 1.05rem; }
+
+  /* The steps sit on a line of light, like the path across the water. */
+  .step { position: relative; padding: 0 0 clamp(3rem, 6vw, 4.6rem) clamp(3.4rem, 8vw, 7rem); counter-increment: step; }
+  .step::before { content: counter(step); position: absolute; left: 0; top: .1em; width: clamp(2.3rem, 5vw, 3.9rem); height: clamp(1.7rem, 3.4vw, 2.6rem); display: grid; place-items: center; border-radius: 50%; background: var(--dawn); font: 800 clamp(1.05rem, 2vw, 1.5rem)/1 var(--sans); font-stretch: 80%; box-shadow: 0 0 0 .32rem rgb(255 179 71 / .3); }
+  .step::after { content: ''; position: absolute; left: calc(clamp(2.3rem, 5vw, 3.9rem) / 2 - 1.5px); top: clamp(2.7rem, 5vw, 3.8rem); bottom: .6rem; width: 3px; border-radius: 3px; background: linear-gradient(var(--dawn), rgb(255 179 71 / .15)); }
+  .step h2 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.7rem); margin-bottom: 1.1rem; }
+  .step ul { display: grid; gap: .8rem; }
+
+  .pushbacks { padding-top: clamp(1.5rem, 4vw, 3rem); }
+  .pushbacks > h2 { margin-bottom: clamp(1.6rem, 4vw, 2.6rem); }
+  .pushback { padding: 0 0 2.4rem clamp(0rem, 8vw, 7rem); }
+  .pushback h3 { margin-bottom: .8rem; max-width: 26em; }
+
+  .compare { width: 100%; border-collapse: collapse; line-height: 1.45; }
+  .compare th { text-align: left; font-weight: 700; padding: 0 1.5rem .7rem 0; }
+  .compare td { width: 50%; vertical-align: top; padding: .85rem 1.5rem .85rem 0; border-top: 2px solid var(--line); }
+  .compare td a { display: block; padding-block: .2rem; color: var(--quiet); font-size: 1rem; text-decoration-color: var(--line); }
+
+  .help { margin-bottom: clamp(2.5rem, 6vw, 4rem); padding: 1.4rem 1.6rem; background: #fff; border-radius: 1rem; }
+  .help p { max-width: none !important; }
+
+  .sources { padding: clamp(1.5rem, 4vw, 2.6rem) 0 0; }
+  .sources h2 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.7rem); margin-bottom: 1.2rem; }
+  .sources ul { display: grid; gap: .75rem; max-width: 44rem; }
+  .sources a { display: inline-block; padding-block: .15rem; font-weight: 700; }
+  .sources span { display: block; color: var(--quiet); font-size: 1rem; }
+
+  .onward { background: var(--dawn); padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .onward .big { font-size: clamp(2.2rem, 1.2rem + 4.4vw, 4.8rem); margin-bottom: 1rem; }
+  .onward .big a { text-decoration-thickness: .05em; text-underline-offset: .1em; }
+</style>
