@@ -1,15 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
+import GuideByline from '../components/GuideByline.astro';
+import { guide } from '../lib/guide.js';
 import Verse from '../components/Verse.astro';
 import J from '../components/J.astro';
+const page = guide({
+  title: 'How to become a Christian',
+  headline: 'You don’t have to clean yourself up first.',
+  slug: 'become-a-christian',
+  description: 'You don’t have to clean yourself up first. What Christians believe Jesus did, how to say yes to Him, and what to do tomorrow, in plain words.',
+  datePublished: '2026-12-24T09:57:44.267Z',
+  dateModified: '2026-12-30'
+});
 ---
-<Base title="How to become a Christian" image="become-a-christian" description="You don’t have to clean yourself up first. What Christians believe Jesus did, how to say yes to Him, and what to do tomorrow, in plain words.">
+<Base {...page}>
   <article>
     <header class="intro night">
       <div class="wrap">
-        <h1>You don’t have to clean yourself up first.</h1>
+        <h1>{page.schema.headline}</h1>
         <p class="lead">If you’ve decided that God wouldn’t want you, look at who Jesus spent His time with. People complained about it.</p>
         <Verse r="Luke 15:2">“This man welcomes sinners and eats with them.”</Verse>
+        <GuideByline schema={page.schema} />
       </div>
     </header>
 

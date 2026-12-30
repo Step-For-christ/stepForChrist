@@ -1,10 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
+import GuideByline from '../components/GuideByline.astro';
+import { guide } from '../lib/guide.js';
 import Passage from '../components/Passage.astro';
 import { days } from '../data/days.js';
 import { chapterUrl, pretty, redLetters } from '../lib/bible.js';
+const page = guide({
+  title: 'Free 7-Day Bible Reading Plan',
+  headline: 'Seven days. Seven people who met Jesus.',
+  slug: 'first-steps',
+  description: 'Meet Jesus through seven Bible stories. Each day takes about ten minutes and includes a question, a prayer and a step to take. Free PDF, no sign-up.',
+  datePublished: '2026-12-24T09:57:44.267Z',
+  dateModified: '2026-12-30'
+});
 ---
-<Base title="Free 7-Day Bible Reading Plan" image="first-steps" description="Meet Jesus through seven Bible stories. Each day takes about ten minutes and includes a question, a prayer and a step to take. Free PDF, no sign-up.">
+<Base {...page}>
   <header class="intro night">
     <div class="wrap">
       <h1>Seven days. <br />Seven people <br />who met Jesus.</h1>
@@ -13,6 +23,7 @@ import { chapterUrl, pretty, redLetters } from '../lib/bible.js';
         <p class="lead">Read one story, sit with a question, try a prayer if you want to, and take one step.</p>
         <p class="keep"><a class="button" href="#day-1" data-resume>Start day one</a> <a href="/first-steps.pdf" download="First Steps - Step For Christ.pdf">Get the printable copy (PDF)</a></p>
         <p class="choose">You can start where you are, too. Sit with <a href="#day-5">Martha in her grief</a>, <a href="#day-6">a man carrying guilt</a> or <a href="#day-7">Thomas in his doubt</a>.</p>
+        <GuideByline schema={page.schema} />
       </div>
     </div>
   </header>

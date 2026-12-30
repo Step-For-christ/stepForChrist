@@ -110,17 +110,31 @@ for (const [path, { document, links }] of pages) {
     assert(schema('Organization').sameAs.includes(site.channel));
     assert.equal(schema('WebSite').url, site.url);
   }
-  if (/^\/questions\/[^/]+\/$/.test(path)) {
+  const guide = ['/first-steps/', '/become-a-christian/'].includes(path);
+  if (guide || /^\/questions\/[^/]+\/$/.test(path)) {
     const article = schema('Article');
     const dates = all(document, 'time[datetime]').map(n => n.attributes.datetime);
     assert.equal(article.url, url(path));
-    assert.equal(article.headline, heading);
+    assert.equal(article.headline, compact(heading));
+    if (guide) assert.equal(article.name, meta('og:title'));
+    assert.equal(article.mainEntityOfPage, url(path));
+    assert.equal(article.description, description);
+    assert.equal(article.image, meta('og:image'));
+    assert.equal(article.author.name, site.name);
+    assert.equal(article.publisher.name, site.name);
+    assert.equal(meta('og:type'), 'article');
     assert(Number.isFinite(Date.parse(article.datePublished)) && dates.includes(article.datePublished), 'Invalid publication date on ' + path);
     const published = article.datePublished.slice(0, 10);
     assert(Date.parse(article.dateModified) >= Date.parse(published), 'Invalid update on ' + path);
     assert(article.dateModified === published || dates.includes(article.dateModified), 'Hidden update on ' + path);
-    assert(schema('BreadcrumbList').itemListElement.length >= 2);
-    articles.set(url(path), article);
+    if (guide) {
+      assert.equal(single('a[rel="author"]').attributes.href, '/about/');
+      assert.equal(single('meta[property="article:published_time"]').attributes.content, article.datePublished);
+      assert.equal(single('meta[property="article:modified_time"]').attributes.content, article.dateModified);
+    } else {
+      assert(schema('BreadcrumbList').itemListElement.length >= 2);
+      articles.set(url(path), article);
+    }
   }
   if (path.startsWith('/watch/')) {
     const data = schema('VideoObject');
@@ -188,7 +202,7 @@ const entries = maps.flatMap(({ loc }) => {
 });
 sameMembers(entries, [...pages.keys()].map(url), 'Sitemap does not match public URLs');
 const items = xmlRows('/feed.xml', 'rss', 'item');
-sameMembers(items.map(item => item.guid), articles.keys(), 'RSS should contain every article exactly once');
+sameMembers(items.map(item => item.guid), articles.keys(), 'RSS should contain every question exactly once');
 for (const item of items) {
   const article = articles.get(item.guid);
   assert.equal(item.link, item.guid);
@@ -196,4 +210,4 @@ for (const item of items) {
   assert.equal(item.pubDate, new Date(article.datePublished).toUTCString());
   assert.equal(item.description, article.description);
 }
-console.log('Static checks passed for ' + pages.size + ' pages, ' + articles.size + ' articles and ' + Object.keys(videos).length + ' videos.');
+console.log('Static checks passed for ' + pages.size + ' pages, ' + articles.size + ' question articles, 2 guides and ' + Object.keys(videos).length + ' videos.');
