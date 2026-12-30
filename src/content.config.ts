@@ -8,6 +8,9 @@ export const collections = {
     loader: glob({ pattern: '*.mdx', base: './src/content/questions' }),
     schema: z.object({
       title: z.string(),
+      topic: z.string().trim().min(1),
+      datePublished: z.iso.datetime(), // UTC release timestamp for the feed
+      dateModified: z.iso.date(),
       objection: z.string(),
       short: z.string(), // answers the objection on the homepage
       opening: z.string().optional(), // answers the title, for pages where `short` would sound wrong after it
@@ -17,6 +20,9 @@ export const collections = {
       video: z.string().optional(),
       sources: z.array(z.object({ title: z.string(), url: z.string().url(), note: z.string().optional() })),
       next: z.string()
+    }).refine(data => data.dateModified >= data.datePublished.slice(0, 10), {
+      message: 'An answer cannot be revised before its publication date.',
+      path: ['dateModified']
     })
   })
 };

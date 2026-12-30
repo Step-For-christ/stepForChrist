@@ -2,8 +2,19 @@
 import Base from '../layouts/Base.astro';
 import Verse from '../components/Verse.astro';
 import { site } from '../data/site.js';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About Step For Christ',
+  url: `${site.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization', '@id': `${site.url}/#org`,
+    name: site.name, url: site.url, sameAs: [site.channel],
+    logo: `${site.url}/icon-512.png`, email: 'contact@stepforchrist.com'
+  }
+};
 ---
-<Base title="About Step For Christ" image="home" description="Who we’re for, what we believe, and how we check what we say. Every Bible quote on this site is matched word for word against the text.">
+<Base title="About Step For Christ" image="about" schema={schema} description="What Step For Christ believes about Jesus, where our Bible quotations come from, how we use AI and how to contact us about a correction.">
   <article class="wrap page">
     <h1>For the person sitting in the boat.</h1>
     <p class="lead">Step For Christ is a small YouTube channel and website. It’s for people who are curious about Jesus and have real questions, and for the friends they ask at one in the morning.</p>
@@ -20,13 +31,19 @@ import { site } from '../data/site.js';
       <p>You should never have to guess whose words you’re reading. If a line is set in the book type, it’s from the Bible. If it’s red, Jesus said it. Everything else is only us, and we can be wrong.</p>
     </section>
 
-    <section>
-      <h2>How we check it</h2>
-      <p>Bible quotes come from the <a href="https://berean.bible">Berean Standard Bible</a>. Before this site can be published, a program compares every verse on it with the original text and stops if one word is off. Historical claims link to where they come from, so you can look for yourself.</p>
-      <p>We use AI tools to help with research, writing, artwork and narration. We’d rather tell you that than have you wonder. If you catch a mistake, leave a comment on <a href={site.channel}>any video</a> and we’ll fix it.</p>
+    <section id="editorial">
+      <h2>Who writes these answers?</h2>
+      <p>Step For Christ publishes the <a href="/questions/">answers here</a> and the videos on <a href={site.channel}>our YouTube channel</a>. We use AI tools to help with research, writing, artwork and narration. What we publish is our responsibility.</p>
+      <p>Before we publish, a program compares the Bible quotations in our articles with the <a href="https://berean.bible">Berean Standard Bible</a>. It can catch a missing word. It can’t tell us whether we’ve understood a passage. That’s why we link to the whole chapter and list our sources at the end of each answer.</p>
     </section>
 
-    <section>
+    <section id="corrections">
+      <h2>Did we get something wrong?</h2>
+      <p>Email <a href="mailto:contact@stepforchrist.com">contact@stepforchrist.com</a> with the page, the line in question and the source you think we should check. When we correct a claim, we’ll explain what changed and date it on the page.</p>
+      <p>For details on your reading progress and site settings, see <a href="/privacy/">our privacy notice</a>.</p>
+    </section>
+
+    <section id="creed">
       <h2>What we believe</h2>
       <p>What Christians everywhere have believed from early on. We hold to the Nicene Creed, which churches have said together since the fourth century.</p>
       <div class="creed">

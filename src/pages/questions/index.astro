@@ -1,29 +1,50 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.js';
 const questions = (await getCollection('questions')).sort((a, b) => a.data.order - b.data.order);
+const topics = Map.groupBy(questions, q => q.data.topic);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Hard Questions About Jesus',
+  url: `${site.url}/questions/`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: [...topics.values()].flat().map((q, index) => ({
+      '@type': 'ListItem', position: index + 1, name: q.data.title, url: `${site.url}/questions/${q.id}/`
+    }))
+  }
+};
 ---
-<Base title="Hard questions about Jesus, answered from the text" image="questions" description="Did Jesus claim to be God? Has the Bible been changed? Did He rise from the dead? Short answers, the full verses, and the best objections.">
+<Base title="Hard Questions About Jesus" image="questions" schema={schema} description="Did Jesus claim to be God? Has the Bible been changed? Why does God allow suffering? Read the passages, weigh the evidence and hear the objections.">
   <section class="wrap page">
     <h1>Bring your hardest question.</h1>
     <p class="lead">Every answer here works the same way. You get the short version first, then the steps, with the verses in full. Then the best arguments against it, because you’ll hear them anyway.</p>
-    <ul>
-      {questions.map(q => (
-        <li>
-          <h2><a href={`/questions/${q.id}/`}>{q.data.title}</a></h2>
-          <p>{q.data.description}</p>
-        </li>
-      ))}
-    </ul>
-    <p class="lead">Is yours missing? Leave it in a comment on <a href="https://www.youtube.com/@step-for-christ">the YouTube channel</a>. That’s where the next ones come from.</p>
+    {[...topics].map(([topic, answers]) => (
+      <section>
+        <h2>{topic}</h2>
+        <ul>
+          {answers.map(q => (
+            <li>
+              <h3><a href={`/questions/${q.id}/`}>{q.data.title}</a></h3>
+              <p>{q.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="lead">Is yours missing? Leave it in a comment on <a href={site.channel}>the YouTube channel</a>. That’s where the next ones come from.</p>
   </section>
 </Base>
 <style>
   .page { padding-block: clamp(3rem, 8vw, 6rem); }
   h1 { font-size: clamp(2.7rem, 1.2rem + 6.4vw, 6.4rem); line-height: .93; max-width: 9em; margin-bottom: 1.5rem; }
-  ul { margin-block: clamp(2.5rem, 6vw, 4.5rem); display: grid; gap: clamp(2rem, 4vw, 3.2rem) clamp(2rem, 6vw, 6rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
-  h2 { font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.6rem); margin-bottom: .7rem; }
-  h2 a { text-decoration-thickness: .055em; text-underline-offset: .11em; text-decoration-color: var(--dawn); }
-  h2 a:hover { text-decoration-color: currentColor; }
+  .page > section { margin-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  h2 { margin-bottom: 1.8rem; }
+  ul { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  h3 { font-size: clamp(1.65rem, 1.25rem + 1.3vw, 2.35rem); margin-bottom: .7rem; }
+  h3 a { text-decoration-thickness: .055em; text-underline-offset: .11em; text-decoration-color: var(--dawn); }
+  h3 a:hover { text-decoration-color: currentColor; }
   li p { max-width: 32em; }
 </style>

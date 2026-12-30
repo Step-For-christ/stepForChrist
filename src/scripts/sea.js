@@ -117,7 +117,7 @@ const NAMES = ['uRes','uTime','uHorizon','uCenter','uGlow','uDawn','uRough','uPa
 const RED = [1, .300, .225];
 
 export function createSea(canvas, options = {}) {
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: !!options.still });
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, failIfMajorPerformanceCaveat: !!options.acceleratedOnly, preserveDrawingBuffer: !!options.still });
   if (!gl) return null;
   const compile = (type, source) => {
     const shader = gl.createShader(type);

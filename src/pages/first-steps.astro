@@ -4,14 +4,15 @@ import Passage from '../components/Passage.astro';
 import { days } from '../data/days.js';
 import { chapterUrl, pretty, redLetters } from '../lib/bible.js';
 ---
-<Base title="First Steps: seven days with people who met Jesus" image="first-steps" description="A free seven-day guide. Each day has one short Bible story, one question, one prayer and one thing to do. About ten minutes a day, no sign-up.">
+<Base title="Free 7-Day Bible Reading Plan" image="first-steps" description="Meet Jesus through seven Bible stories. Each day takes about ten minutes and includes a question, a prayer and a step to take. Free PDF, no sign-up.">
   <header class="intro night">
     <div class="wrap">
       <h1>Seven days. <br />Seven people <br />who met Jesus.</h1>
       <div>
-        <p class="lead">Each day, read one short story from the Bible. Then there’s a question to think about, a prayer you can use if you want it, and one thing to do.</p>
-        <p class="lead">Give it ten minutes. You don’t have to believe any of it yet.</p>
+        <p class="lead">Give it ten minutes a day. This free Bible reading plan needs no sign-up. You don’t have to believe any of it yet.</p>
+        <p class="lead">Read one story, sit with a question, try a prayer if you want to, and take one step.</p>
         <p class="keep"><a class="button" href="#day-1" data-resume>Start day one</a> <a href="/first-steps.pdf" download="First Steps - Step For Christ.pdf">Get the printable copy (PDF)</a></p>
+        <p class="choose">You can start where you are, too. Sit with <a href="#day-5">Martha in her grief</a>, <a href="#day-6">a man carrying guilt</a> or <a href="#day-7">Thomas in his doubt</a>.</p>
       </div>
     </div>
   </header>
@@ -93,6 +94,7 @@ import { chapterUrl, pretty, redLetters } from '../lib/bible.js';
   @media (min-width: 60rem) { .intro .wrap { grid-template-columns: 1.3fr 1fr; } h1 { font-size: min(6.5rem, 7vw); } }
   .lead + .lead { margin-top: 1rem; }
   .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
+  .choose { margin-top: 1.5rem; max-width: 30em; }
 
   .days li { padding-block: clamp(3.2rem, 8vw, 6.5rem); scroll-margin-top: 0; }
   .days li:nth-child(even) { background: #fff; }

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import VisitChoice from '../components/VisitChoice.astro';
 import Base from '../layouts/Base.astro';
 import Short from '../components/Short.astro';
 import Q from '../components/Q.astro';
@@ -13,7 +14,7 @@ const rows = [
   { say: 'I wouldn’t know where to start.', text: 'Start with one story. It takes about ten minutes. Read another one tomorrow. In a week you’ll have met seven people who met Jesus, and you can decide for yourself what you think of Him.', href: '/first-steps/', link: 'The seven-day guide' }
 ];
 const schema = { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: site.url, logo: `${site.url}/icon-512.png`, sameAs: [site.channel] },
+  { '@type': 'Organization', '@id': `${site.url}/#org`, name: site.name, url: site.url, logo: `${site.url}/icon-512.png`, sameAs: [site.channel], email: 'contact@stepforchrist.com' },
   { '@type': 'WebSite', '@id': `${site.url}/#site`, name: site.name, url: site.url, publisher: { '@id': `${site.url}/#org` } }
 ] };
 ---
@@ -24,12 +25,13 @@ const schema = { '@context': 'https://schema.org', '@graph': [
     <div class="shore">
       <p class="big">One word from Jesus got Peter out of the boat.</p>
       <div>
-        <p>It was the middle of the night, the wind was against them, and they were a long way from land. He went anyway. <a href="https://biblehub.com/bsb/matthew/14.htm">Matthew 14</a></p>
-        <a class="button" href="/first-steps/">Take the first step</a>
+        <p>The wind was still blowing when Peter stepped out. Read <a href="https://biblehub.com/bsb/matthew/14.htm">his story in Matthew 14</a>, then meet six more people who came to Jesus.</p>
+        <a class="button" href="/first-steps/">Start the free 7-day Bible guide</a>
       </div>
     </div>
   </section>
 
+  <VisitChoice />
   <section class="boat wrap" aria-labelledby="boat">
     <h2 id="boat">What’s keeping you in the boat?</h2>
     <p class="lead">Open the one that sounds like you. You’ll get a straight answer, the verses it comes from, and the best argument against it.</p>
@@ -79,10 +81,13 @@ const schema = { '@context': 'https://schema.org', '@graph': [
 <style>
   :global(.top.bare) { position: absolute; inset: 0 0 auto; z-index: 2; background: none; }
 
-  .hero { position: relative; height: 100svh; min-height: 34rem; max-height: 72rem; overflow: hidden; background: linear-gradient(#063441, #0f5461 calc(var(--line) - 5%), #c99a55 var(--line), #0d4a56 calc(var(--line) + 1%), #042a35); --size: min(34vw, 40svh); --line: 47%; }
+  .hero { position: relative; height: 100svh; min-height: 34rem; max-height: 72rem; overflow: hidden; background: radial-gradient(ellipse 64% 16% at 50% var(--line), #f9b76677, transparent), linear-gradient(#031b24, #0d4856 var(--line), #08323e calc(var(--line) + 5%), #02151b); --size: min(34vw, 40svh, 29rem); --line: 47%; }
+  /* Use only the reflection in the existing cover art until the live sea is ready.
+     This is also the permanent still for reduced motion and unavailable WebGL. */
+  .hero::before { content: ''; position: absolute; top: var(--line); left: 50%; transform: translateX(-50%); font-size: var(--size); width: 3.2em; height: .56em; background: url('/og/home.jpg') center -.92em / 100% auto no-repeat; mask-image: linear-gradient(#000 10%, transparent), linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask-composite: intersect; }
   .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; opacity: 0; transition: opacity .6s; }
   .hero canvas.lit { opacity: 1; }
-  .hero h1 { position: absolute; inset-inline: 0; bottom: calc(100% - var(--line) - .1335em); text-align: center; font: 700 var(--size)/1 var(--serif); letter-spacing: -.035em; color: #ff4d3a; pointer-events: none; }
+  .hero h1 { position: absolute; inset-inline: 0; bottom: calc(100% - var(--line) - .1335em); text-align: center; font: 700 var(--size)/1 var(--serif); letter-spacing: -.035em; color: #ff4d3a; text-shadow: 0 0 .11em #ff4d3a50; pointer-events: none; }
   .shore { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; gap: 1.4rem 3rem; padding: 0 var(--edge) clamp(1.6rem, 4svh, 3rem); }
   .shore > .big { font-size: clamp(2rem, 1.2rem + 2.3vw, 3.4rem); max-width: 11em; }
   .shore > div { max-width: 21rem; display: grid; gap: 1rem; justify-items: start; font-size: 1.0625rem; line-height: 1.5; }
@@ -91,6 +96,13 @@ const schema = { '@context': 'https://schema.org', '@graph': [
     .shore { flex-direction: column; align-items: start; }
     .shore > .big { font-size: clamp(1.9rem, 9.2vw, 2.8rem); }
   }
+  @media (max-width: 52rem) and (max-height: 45rem) {
+    .hero { --line: 38%; --size: min(34vw, 24svh); }
+    .shore { gap: .8rem; padding-bottom: 1.25rem; }
+    .shore > .big { font-size: 1.85rem; }
+    .shore > div { gap: .7rem; font-size: 1rem; }
+  }
+  @media (max-width: 23rem) { .shore .button { padding-inline: 1rem; font-size: 1rem; } }
 
   .boat { padding-block: clamp(4.5rem, 11vw, 9rem); }
   .boat h2, .seven h2 { font-size: clamp(2.6rem, 1.2rem + 6vw, 6.2rem); line-height: .94; }

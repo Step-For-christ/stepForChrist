@@ -6,14 +6,18 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4390",
     "check": "node scripts/check-verses.mjs",
-    "build": "node scripts/check-verses.mjs && astro build",
+    "build": "node scripts/check-verses.mjs && astro build && node scripts/discovery.mjs && node scripts/hosting.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 4390",
-    "deploy": "npm run build && firebase deploy --only hosting",
+    "deploy": "npm run build && npm test && npm run test:hosting && firebase deploy --only hosting --project stepforchrist --config firebase.release.json && npm run test:live",
     "guide": "node channel/studio/guide.mjs",
     "art": "node channel/studio/make.mjs",
     "board": "node channel/studio/board.mjs",
     "short": "node channel/studio/short.mjs",
-    "kit": "uv run --quiet --with markdown-it-py --with pillow python channel/studio/page.py"
+    "kit": "uv run --quiet --with markdown-it-py --with pillow python channel/studio/page.py",
+    "test": "node scripts/test-site.mjs && node --test tests/visits.test.mjs",
+    "test:hosting": "firebase emulators:exec --only hosting --project demo-stepforchrist --config firebase.release.json \"node tests/hosting.mjs\"",
+    "test:live": "node tests/hosting.mjs --live",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
@@ -25,6 +29,9 @@
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "puppeteer-core": "^26.3.0"
+    "entities": "^4.5.0",
+    "puppeteer-core": "^26.3.0",
+    "sax": "^1.8.1",
+    "ultrahtml": "^1.7.0"
   }
 }

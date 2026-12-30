@@ -9,7 +9,7 @@ It’s a small static site made with [Astro](https://astro.build). Before every 
 ```bash
 npm install          # once
 npm run dev          # see the site at http://127.0.0.1:4390
-npm run build        # check every Bible verse, then build the site into dist/
+npm run build        # verify verses, build HTML, Markdown, RSS and Hosting rules
 npm run check        # only check the verses
 npm run deploy       # build, then put the changes live (needs access to the Firebase project)
 ```
@@ -59,6 +59,16 @@ If a change goes wrong, open Hosting in the [Firebase console](https://console.f
 
 ## What it needs
 
-Node 22 or newer, and the Firebase command line tool for `npm run deploy`.
+Node 24, and the Firebase command line tool for `npm run deploy`.
 
 The Bible text is the [Berean Standard Bible](https://berean.bible), which is public domain. The fonts are open source.
+
+## Release checks
+
+Run `npm ci`, `npm run build`, `npm test` and `npm run test:hosting` with Node 24 and Firebase CLI 15.34.2. Pull requests and pushes to main run these checks with a demo project. The local channel folder is optional and never deployed.
+
+Use `npm run deploy` from a clean reviewed checkout for an authorized release. This uses generated firebase.release.json, which assigns cache headers to existing fingerprints and advertises each Markdown alternate. Keep www and the apex DNS-only. Run `npm run test:live` to compare the release with production. The version file must match the published Git commit.
+
+After a verified release, run `npm run indexnow -- / /questions/` with only the canonical paths that changed. The public proof file in public/ identifies this site to IndexNow. Submit the sitemap index in Search Console. Run the private Agent Readiness preview and check its summary.
+
+Keep automatic Web Analytics injection disabled. Only the local choice control loads the public Cloudflare beacon, after opt-in. No analytics calls are needed for the guide to remember completed days. Test opt-in, opt-out, revocation and privacy signals on every release. Renew public/.well-known/security.txt before expiry.

@@ -1,21 +1,25 @@
-import { createSea, footsteps } from './sea.js';
-
 const hero = document.querySelector('.hero');
 const canvas = hero?.querySelector('canvas');
 const word = hero?.querySelector('h1');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let visible = false;
+const active = () => visible && !document.hidden && !calm.matches;
 
-function start() {
-  const sea = createSea(canvas, { path: 1 });
+function start({ createSea, footsteps }) {
+  // The CSS reflection stays in place on devices that would render WebGL in software.
+  const sea = createSea(canvas, { acceleratedOnly: true });
   if (!sea) return;
-  let sharp = Math.min(devicePixelRatio || 1, innerWidth > 900 ? 1.25 : 1.6);
-  let visible = true, frame = 0, clock = 0, last = 0, slow = 0, counted = 0;
+  let frame = 0, clock = 0, last = 0, resolution = 1, slow = 0, frames = 0;
+  let width = 0, height = 0;
 
-  // The heading stays real text. The water reflects the same word from the same spot.
+  // Keep the title as live text. Only the water needs a pixel budget.
   function fit() {
     const box = hero.getBoundingClientRect();
-    canvas.width = Math.round(box.width * sharp);
-    canvas.height = Math.round(box.height * sharp);
+    const scale = resolution * Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(650000 / (box.width * box.height)));
+    const w = Math.round(box.width * scale), h = Math.round(box.height * scale);
+    if (width === w && height === h) return;
+    canvas.width = width = w;
+    canvas.height = height = h;
     const style = getComputedStyle(word);
     const size = parseFloat(style.fontSize);
     const range = document.createRange();
@@ -23,55 +27,55 @@ function start() {
     const text = range.getBoundingClientRect();
     const line = word.getBoundingClientRect().bottom - box.top - size * .1335;
     sea.state.horizon = 1 - line / box.height;
-    sea.state.center = .5;
     sea.setLight(c => {
-      c.scale(sharp, sharp);
+      c.scale(scale, scale);
       c.font = `700 ${size}px "Gentium Book Plus"`;
       c.letterSpacing = style.letterSpacing;
-      c.fillText('Come.', text.left - box.left, line);
+      c.fillText(word.textContent, text.left - box.left, line);
     });
-    draw(); // a new size wipes the canvas to black, so never wait for the next tick
+    sea.render(clock);
   }
-  const draw = () => sea.render(clock, { glow: calm.matches ? 1 : Math.min(1, .25 + clock * .7) });
   const walk = () => { sea.state.steps = footsteps(clock + .15, 9, .42); };
-
   function tick(now) {
-    const gap = Math.min(100, now - (last || now));
-    last = now;
-    clock += gap / 1000;
-    draw();
-    // Drop the resolution a little if this device is struggling.
-    if (gap && ++counted > 20) {
-      slow += gap;
-      if (counted === 60) {
-        if (slow / 40 > 24 && sharp > .6) { sharp *= .72; fit(); }
-        counted = slow = 0;
-      }
-    }
     frame = requestAnimationFrame(tick);
+    const gap = now - last;
+    if (last && gap < 32) return; // Calm water only needs about 30 frames a second.
+    if (last) clock += Math.min(100, gap) / 1000;
+    last = now;
+    if (gap > 50) slow++;
+    if (++frames === 24) {
+      if (slow > 6 && resolution > .6) { resolution *= .75; fit(); }
+      frames = slow = 0;
+    }
+    sea.render(clock);
+    if (frames === 2) canvas.classList.add('lit');
   }
   function run() {
-    const go = visible && !document.hidden && !calm.matches;
-    if (go && !frame) { last = 0; frame = requestAnimationFrame(tick); }
-    if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
+    if (active() && !frame) {
+      last = 0;
+      fit();
+      frame = requestAnimationFrame(tick);
+    } else if (!active() && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    if (calm.matches) canvas.classList.remove('lit');
   }
 
-  if (calm.matches) { clock = 2.7; sea.state.steps = footsteps(0, 9, .5); }
-  else walk();
-  fit();
+  walk();
   run();
-  // The canvas is solid black until its first frames reach the screen. The painted sunrise shows until then.
-  let wait = 4;
-  requestAnimationFrame(function reveal() { if (--wait) requestAnimationFrame(reveal); else canvas.classList.add('lit'); });
-  new ResizeObserver(fit).observe(hero);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
-  document.addEventListener('visibilitychange', run);
-  calm.addEventListener('change', () => { run(); draw(); });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); visible = false; run(); canvas.remove(); });
+  const resize = new ResizeObserver(() => { if (active()) fit(); });
+  resize.observe(hero);
+  canvas.addEventListener('webglcontextlost', () => {
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    canvas.remove();
+    update = () => {};
+  });
 
   // Touch the water and it answers.
   hero.addEventListener('pointerdown', e => {
-    if (calm.matches || e.target.closest('a, button')) return;
+    if (!active() || e.target.closest('a, button')) return;
     const box = hero.getBoundingClientRect();
     const down = sea.state.horizon - (1 - (e.clientY - box.top) / box.height);
     if (down < .02) return;
@@ -80,6 +84,37 @@ function start() {
     sea.state.steps = [...sea.state.steps.slice(-10), { x, z, at: clock, strength: 1.2 }];
   });
   for (const type of ['pointerenter', 'focus']) hero.querySelector('.button').addEventListener(type, walk);
+  return run;
 }
 
-if (canvas) document.fonts.load('700 100px "Gentium Book Plus"').then(start, () => {});
+// Wait for the actual title font and idle time before loading the shader. Recheck
+// visibility after each asynchronous step if the reader has already scrolled.
+let loading = false;
+let update = async function prepare() {
+  if (!active() || loading) return;
+  loading = true;
+  try {
+    await document.fonts.load('700 100px "Gentium Book Plus"');
+    await new Promise(resolve => {
+      if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 1500 });
+      else setTimeout(resolve, 400);
+    });
+    if (!active()) return;
+    const module = await import('./sea.js');
+    if (active()) update = start(module) || (() => {});
+  } catch {
+    // A lost context or blocked module must leave the static scene readable.
+    update = () => {};
+  } finally {
+    loading = false;
+  }
+};
+
+if (canvas && word) {
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', () => update());
+  calm.addEventListener('change', () => update());
+}

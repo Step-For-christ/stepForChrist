@@ -8,3 +8,8 @@ dist/
 # Kept on the Mac: YouTube scripts, plans, full-size videos and art tools
 channel/
 .claude/
+
+# Local Hosting config and emulator logs
+firebase.release.json
+firebase-debug*.log
+*-debug.log
