@@ -2,6 +2,8 @@
 
 Step For Christ answers questions about Jesus from a Christian perspective. Readers can check the passages and historical sources for themselves.
 
+Request a public page with `Accept: text/markdown` for its Markdown version, or use its alternate link. HTML is the default. Caches should respect `Vary: Accept`.
+
 ## Find an answer
 
 - [Browse the questions](https://stepforchrist.com/questions/) or use the [Markdown index](https://stepforchrist.com/llms.txt).

@@ -16,6 +16,8 @@ This repository builds the public Astro site at https://stepforchrist.com/. Publ
 - Analytics is optional. Never count guide checkmarks or send personal data, query strings or fragments. Verify both opt-out and opt-in. Keep Cloudflare auto-injection off.
 - Keep crawler permissions consistent with the owner's choices. Renew the security contact file before its stated expiry.
 
+Keep the Cloudflare Worker in edge/ separate from Hosting. Review README.md before changing it. Verify that negotiated Markdown does not leak into HTML requests and that video and PDF range responses match the release files.
+
 ## Publishing
 
 Check current GitHub main, the live build and deployment history before releasing. Hosting is a manual release from a reviewed, clean checkout. npm run deploy tests the build and deploys only the stepforchrist Hosting site. Check npm run test:live, the guide, the watch pages and the live version after publication. Use the previous Hosting release if rollback is needed. Submit only changed, canonical public URLs using the IndexNow script after the release passes. Keep scanner receipts and raw reports private.

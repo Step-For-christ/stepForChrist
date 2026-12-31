@@ -51,7 +51,7 @@ The site is in the Firebase project `stepforchrist`, on the free plan. The domai
 | TXT | `stepforchrist.com` | `hosting-site=stepforchrist` |
 | CNAME | `www` | `stepforchrist.web.app` |
 
-Leave all three on **DNS only** (the gray cloud). Firebase makes the security certificate and renews it. www goes to the plain address.
+Only the apex A record is proxied by Cloudflare. Keep the Firebase ownership TXT and the www CNAME unchanged and DNS-only. Firebase redirects www to the apex. The Worker serves the public files over HTTPS from `stepforchrist.web.app`, which has its own Firebase-managed certificate. Cloudflare terminates TLS for the apex. The Firebase console may report that the custom apex points elsewhere while it is proxied. Before switching back to DNS-only, check the custom-domain certificate directly at the Firebase address.
 
 The MX records, and the TXT records that mention Zoho, SPF, DKIM or DMARC, are for contact@stepforchrist.com. The website doesn’t use them.
 
@@ -67,8 +67,16 @@ The Bible text is the [Berean Standard Bible](https://berean.bible), which is pu
 
 Run `npm ci`, `npm run build`, `npm test` and `npm run test:hosting` with Node 24 and Firebase CLI 15.34.2. Pull requests and pushes to main run these checks with a demo project. The local channel folder is optional and never deployed.
 
-Use `npm run deploy` from a clean reviewed checkout for an authorized release. This uses generated firebase.release.json, which assigns cache headers to existing fingerprints and advertises each Markdown alternate. Keep www and the apex DNS-only. Run `npm run test:live` to compare the release with production. The version file must match the published Git commit.
+Use `npm run deploy` from a clean reviewed checkout for an authorized release. This uses generated firebase.release.json, which assigns cache headers to existing fingerprints and advertises each Markdown alternate. Run `npm run test:live` to compare the release with production. The version file must match the published Git commit.
 
 After a verified release, run `npm run indexnow -- / /questions/` with only the canonical paths that changed. The public proof file in public/ identifies this site to IndexNow. Submit the sitemap index in Search Console. Run the private Agent Readiness preview and check its summary.
 
 Keep automatic Web Analytics injection disabled. Only the local choice control loads the public Cloudflare beacon, after opt-in. No analytics calls are needed for the guide to remember completed days. Test opt-in, opt-out, revocation and privacy signals on every release. Renew public/.well-known/security.txt before expiry.
+
+## Markdown negotiation
+
+The Cloudflare Worker in `edge/worker.mjs` is separate from the Firebase release. Its only route is `stepforchrist.com/*`. HTML remains the default. GET and HEAD with a positive explicit Markdown preference use the corresponding published file. Both variants advertise `Vary: Accept`. Direct .md files stay noindex. Do not enable automatic analytics injection, HTML modifications or shared caching of the negotiated responses.
+
+A new article under questions or watch needs only a Hosting release. Keep the path mapping and sitemap tests in sync when adding other top-level pages. For Worker changes, use the existing Cloudflare account on the free plan, check for newer versions and routes, and stage the module from a clean checkout without live routes first. Test a temporary workers.dev preview by setting `SFC_PREVIEW` to its HTTPS origin and running `node tests/edge-live.mjs` against a matching dist. Disable preview URLs afterward. The permanent configuration is in `edge/wrangler.jsonc`. Never include the channel folder, tokens or analytics logs.
+
+Verify the active Firebase version, production HTML and Markdown, the privacy controls, both video ranges and the printable guide. Run the unlisted Cloudflare readiness scan after the checks pass. If a later Worker change fails, restore the previous Worker version. For initial removal, verify Firebase answers correctly with a valid certificate using `curl --resolve stepforchrist.com:443:199.36.158.100 https://stepforchrist.com/version.txt`. Restore the apex A record to DNS-only, allow existing DNS answers to expire, then remove only the new Worker route. Preserve all verification and mail records.
