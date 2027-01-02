@@ -25,7 +25,7 @@ const label = to => `${to.book.one} ${to.chapter}`;
         <a class="all" href={`/bible/${version}/`}>All books</a>
         {interlinear
           ? <a class="all" href={chapterPath(version, book, chapter)} data-version>Just the chapter</a>
-          : <a class="all" href={interlinearPath(version, book, chapter)} data-version>{book.testament === 'Old' ? 'Hebrew' : 'Greek'} interlinear</a>}
+          : <a class="all" href={interlinearPath(version, book, chapter)} data-version>Original words</a>}
       </nav>
     </header>
     <slot />
