@@ -3,6 +3,7 @@ import '../styles/global.css';
 import VisitChoice from '../components/VisitChoice.astro';
 import Mark from '../components/Mark.astro';
 import { site } from '../data/site.js';
+import { license } from '../data/bibles.js';
 import serif from '@fontsource/gentium-book-plus/files/gentium-book-plus-latin-700-normal.woff2?url';
 import sans from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 const { title, description, image = 'home', bare = false, noindex = false, markdown: hasMarkdown = true, schema, type = 'website' } = Astro.props;
@@ -91,7 +92,7 @@ const card = `${site.url}/og/${image}.jpg`;
           <li><a href={site.subscribe}>Subscribe on YouTube</a></li>
         </ul>
         <p>Having the worst night of your life? In the US, call or text <a href="tel:988">988</a>. Anywhere else, <a href="https://findahelpline.com">find a line near you</a>.</p>
-        <p class="small">Unless a page says otherwise, Scripture is from the <a href="https://berean.bible">Berean Standard Bible</a>, which is in the public domain. You can copy it, print it and give it away, and we hope you do.</p>
+        <p class="small">Unless a page says otherwise, Scripture is from the <a href="https://www.lsvbible.com">Literal Standard Version</a>, copyright © 2020 <a href="https://www.covenantpress.org">Covenant Press</a>, used under <a href={license}>CC BY-SA 4.0</a>. You can copy it and give it away with that credit. Words in [brackets] were added by the translators. We mark skipped words with … and set the words of Jesus in red.</p>
       </div>
     </footer>
     <script>import '../scripts/visits.js';</script>

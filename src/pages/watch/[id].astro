@@ -69,7 +69,8 @@ const schema = {
     </section>
     <aside>
       <h2>Read the passages</h2>
-      <ul>{video.passages.map(reference => <li><a href={chapterUrl(reference)}>{reference}</a></li>)}</ul>
+      <ul>{video.passages.map(reference => <li><a href={chapterUrl(reference, 'bsb')}>{reference}</a></li>)}</ul>
+      <p class="quiet">This video quotes the <a href="https://berean.bible">Berean Standard Bible</a>.</p>
       <h2>Explore the question</h2>
       <p><a href={`/questions/${article.id}/`}>{article.data.title}</a></p>
       <p><a class="button" href="/first-steps/">Start the free 7-day Bible guide</a></p>
