@@ -7,6 +7,7 @@ import { decodeHTML, escapeUTF8 } from 'entities';
 import { parse, TEXT_NODE } from 'ultrahtml';
 import { querySelector, querySelectorAll } from 'ultrahtml/selector';
 import { site } from '../src/data/site.js';
+import { isScripturePage } from '../src/lib/bible.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -105,7 +106,7 @@ function readPage(file) {
 }
 
 const pages = readdirSync(dist, { recursive: true })
-  .filter(file => /(^|\/)index\.html$/.test(file) && file !== '404/index.html')
+  .filter(file => /(^|\/)index\.html$/.test(file) && file !== '404/index.html' && !isScripturePage('/' + file))
   .sort().map(readPage);
 const home = pages.find(p => p.path === '/');
 const questions = pages.filter(p => p.published != null).sort((a, b) => b.published - a.published);
@@ -124,6 +125,7 @@ const index = [
   '- [YouTube channel](' + site.channel + ')',
   '## Resources',
   '- [Printable seven-day guide](' + site.url + '/first-steps.pdf)\n' +
+  '- The whole Bible as plain text: [BSB](' + site.url + '/bible/files/bsb.txt) · [LSV](' + site.url + '/bible/files/lsv.txt)\n' +
   '- [How to cite Scripture and sources](' + site.url + '/agents.md)\n' +
   '- [All pages in one file](' + site.url + '/llms-full.txt)\n' +
   '- [RSS feed](' + site.url + '/feed.xml)',

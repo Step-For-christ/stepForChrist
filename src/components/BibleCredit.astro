@@ -1,0 +1,12 @@
+---
+// Who made the text on this page, and how it may be used.
+import { bibles, license } from '../data/bibles.js';
+const { version } = Astro.props;
+const bible = bibles[version];
+---
+{version === 'bsb'
+  ? <p>Scripture from the <a href={bible.home}>Berean Standard Bible</a>, which is in the public domain.</p>
+  : <Fragment>
+      <p>Scripture from the <a href={bible.home}>Literal Standard Version</a> (LSV), copyright © 2020 <a href="https://www.covenantpress.org">Covenant Press</a>, used under <a href={license}>CC BY-SA 4.0</a>. The words are unchanged.</p>
+      <p>Words in [brackets] were added by the translators, and || marks a break in a line of poetry. The published file doesn’t mark the words of Jesus, so they aren’t red here.</p>
+    </Fragment>}

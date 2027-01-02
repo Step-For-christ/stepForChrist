@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {prefersMarkdown, serve} from '../edge/worker.mjs';
+import {isScripturePage} from '../src/lib/bible.js';
 
 const site = 'https://stepforchrist.com';
-const paths = Array.from(readFileSync('dist/sitemap-0.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g), m => new URL(m[1]).pathname);
+const paths = Array.from(readFileSync('dist/sitemap-0.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g), m => new URL(m[1]).pathname).filter(p => !isScripturePage(p));
 const read = path => readFileSync('dist' + path);
 const request = (path, accept, method='GET') => new Request(site + path, {method, headers:{accept}});
 test('Explicit preference, HTML by default and invalid quality values', () => {
@@ -80,4 +81,13 @@ test('Static URLs, 404s, canonical redirects and byte ranges remain separate',as
   assert.equal((await serve(video,other)).status,206);
   assert.equal((await serve(request('/','text/markdown','POST'),other)).status,405);
   assert.equal((await serve(new Request('http://stepforchrist.com/'),other)).headers.get('location'),site+'/');
+});
+
+test('Only Bible downloads are cached at the edge', async () => {
+  const seen = {};
+  const spy = async (url, init) => { seen[new URL(url).pathname] = init.cf; return new Response('ok'); };
+  for (const path of ['/bible/files/bsb.pdf','/bible/bsb/john/3/','/first-steps.pdf']) await serve(request(path,'*/*'),spy);
+  assert.equal(seen['/bible/files/bsb.pdf'].cacheEverything,true);
+  assert.deepEqual(seen['/bible/bsb/john/3/'],{cacheTtl:-1});
+  assert.deepEqual(seen['/first-steps.pdf'],{cacheTtl:-1});
 });

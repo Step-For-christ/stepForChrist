@@ -8,7 +8,10 @@ import { decodeHTML } from 'entities';
 import sax from 'sax';
 import { parse, TEXT_NODE } from 'ultrahtml';
 import { querySelectorAll as all, querySelector as one } from 'ultrahtml/selector';
+import { bibles } from '../src/data/bibles.js';
+import { books } from '../src/data/books.js';
 import { site, videos } from '../src/data/site.js';
+import { chapterPath, isScripturePage } from '../src/lib/bible.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = root + 'dist';
@@ -91,11 +94,15 @@ for (const [path, { document, links }] of pages) {
   }
   const alternates = all(document, 'link[rel="alternate"]').map(n => n.attributes);
   const md = path === '/' ? '/home.md' : path.slice(0, -1) + '.md';
-  for (const [type, alt] of [['text/markdown', md], ['application/rss+xml', '/feed.xml']])
+  const scripture = isScripturePage(path);
+  assert.equal(alternates.some(a => a.type === 'text/markdown'), !scripture, path + ' Markdown alternate');
+  for (const [type, alt] of [...(scripture ? [] : [['text/markdown', md]]), ['application/rss+xml', '/feed.xml']])
     assert(alternates.some(a => a.type === type && url(a.href) === url(alt)), path + ' missing alternate ' + alt);
-  assert(read(md).includes('(' + url(path) + ')'), 'Markdown missing source on ' + path);
-  assert(read('/llms-full.txt').includes(read(md).trim()), 'Full text omits ' + path);
-  for (const key of [path, md]) assert(read('/llms.txt').includes('(' + url(key) + ')'), 'Index omits ' + key);
+  if (!scripture) {
+    assert(read(md).includes('(' + url(path) + ')'), 'Markdown missing source on ' + path);
+    assert(read('/llms-full.txt').includes(read(md).trim()), 'Full text omits ' + path);
+    for (const key of [path, md]) assert(read('/llms.txt').includes('(' + url(key) + ')'), 'Index omits ' + key);
+  }
 
   const schemas = all(document, 'script[type="application/ld+json"]').flatMap(n => {
     const graph = JSON.parse(n.children[0].value);
@@ -157,6 +164,23 @@ for (const [path, { document, links }] of pages) {
     assert.equal(compact(all(document, '#transcript p').map(words).join(' ')), compact(transcript));
   }
 }
+
+// Every chapter of both Bibles, with the exact words that were imported.
+const chapterPages = [];
+for (const version of Object.keys(bibles)) {
+  const text = JSON.parse(readFileSync(root + 'src/data/bible/' + version + '.json', 'utf8'));
+  for (const book of books) for (let n = 1; n <= book.chapters; n++) {
+    const path = chapterPath(version, book, n);
+    chapterPages.push(path);
+    assert(pages.has(path), 'Missing ' + path);
+    const { document } = pages.get(path);
+    const { blocks, notes } = text[book.id][n - 1];
+    const squeeze = s => s.replace(/\s+/g, '');
+    assert.equal(squeeze(words(one(document, '.text'))), squeeze(blocks.map(([, t]) => t.replace(/<\/?J>/g, '').replace(/\{n?(\d+)\}/g, '$1')).join('')), path + ' text');
+    assert.equal(all(document, '.notes li').length, notes.length, path + ' footnotes');
+  }
+}
+assert.equal(chapterPages.length, 2378);
 
 // Prove all pages are reachable through real anchors. Sitemap inclusion alone is insufficient.
 const reachable = new Set(['/']);

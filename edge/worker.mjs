@@ -27,7 +27,7 @@ function addToken(headers, name, token) {
 function markdownPath(path) {
   if (path === '/') return '/home.md';
   // Mirrors scripts/discovery.mjs. Do not invent pages for standalone resources.
-  if (/^\/(?:about|become-a-christian|first-steps|privacy|questions|(?:questions|watch)\/[a-z0-9-]+)\/$/.test(path)) {
+  if (/^\/(?:about|become-a-christian|first-steps|privacy|questions|bible(?:\/downloads)?|(?:questions|watch)\/[a-z0-9-]+)\/$/.test(path)) {
     return path.slice(0, -1) + '.md';
   }
 }
@@ -42,13 +42,16 @@ export async function serve(request, upstream = fetch) {
     return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
   }
   const md = markdownPath(path);
+  // Bible downloads are large and rarely change. Serve repeats from Cloudflare so
+  // they don't use up Firebase's daily transfer allowance.
+  const download = path.startsWith('/bible/files/');
   const headers = new Headers();
   for (const name of ['range', 'if-range', 'if-none-match', 'if-modified-since', 'accept-encoding']) {
     if (request.headers.has(name)) headers.set(name, request.headers.get(name));
   }
   // Cloudflare advertises Brotli to the origin even on byte requests. Seek
   // offsets must describe the uncompressed file for both full and partial reads.
-  const seekable = /\.(?:mp4|pdf)$/.test(path) || headers.has('range');
+  const seekable = /\.(?:mp4|pdf|epub)$/.test(path) || headers.has('range');
   if (seekable) headers.set('Accept-Encoding', 'identity');
   // Only address public files on the fixed project hostname. No cross-host
   // forwarding of credentials, referrers, user parameters or request bodies.
@@ -56,7 +59,7 @@ export async function serve(request, upstream = fetch) {
     const target = new URL(origin);
     target.pathname = file;
     return upstream(target.href, {
-      method: request.method, headers, redirect: 'manual', cf: {cacheTtl: -1}
+      method: request.method, headers, redirect: 'manual', cf: download ? {cacheEverything: true, cacheTtlByStatus: {'200-299': 86400}} : {cacheTtl: -1}
     });
   };
   let result;

@@ -5,7 +5,7 @@ import Mark from '../components/Mark.astro';
 import { site } from '../data/site.js';
 import serif from '@fontsource/gentium-book-plus/files/gentium-book-plus-latin-700-normal.woff2?url';
 import sans from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-const { title, description, image = 'home', bare = false, noindex = false, schema, type = 'website' } = Astro.props;
+const { title, description, image = 'home', bare = false, noindex = false, markdown: hasMarkdown = true, schema, type = 'website' } = Astro.props;
 const full = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const path = Astro.url.pathname;
@@ -28,7 +28,7 @@ const card = `${site.url}/og/${image}.jpg`;
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {!noindex && <link rel="alternate" type="text/markdown" href={markdown} />}
+    {!noindex && hasMarkdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Site summary" />
     <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Questions about Jesus" />
     <meta property="og:locale" content="en_US" />
@@ -67,6 +67,7 @@ const card = `${site.url}/og/${image}.jpg`;
       <nav aria-label="Main">
         <a href="/questions/" aria-current={here('/questions/')}>Questions</a>
         <a href="/first-steps/" aria-current={here('/first-steps/')}>First Steps</a>
+        <a href="/bible/" aria-current={here('/bible/')}>Bible</a>
         <a class="more" href="/about/" aria-current={here('/about/')}>About</a>
         <a class="more" href={site.channel}>YouTube</a>
       </nav>
@@ -80,6 +81,8 @@ const card = `${site.url}/og/${image}.jpg`;
           <li><a href="/questions/">Hard questions, straight answers</a></li>
           <li><a href="/first-steps/">First Steps, a free seven-day guide</a></li>
           <li><a href="/become-a-christian/">How to become a Christian</a></li>
+          <li><a href="/bible/">Read the Bible</a></li>
+          <li><a href="/bible/downloads/">Download a Bible</a></li>
           <li><a href="/about/">What we believe</a></li>
           <li><a href="/feed.xml">New answers by RSS</a></li>
           <li><a href="mailto:contact@stepforchrist.com">Contact us</a></li>
@@ -88,7 +91,7 @@ const card = `${site.url}/og/${image}.jpg`;
           <li><a href={site.subscribe}>Subscribe on YouTube</a></li>
         </ul>
         <p>Having the worst night of your life? In the US, call or text <a href="tel:988">988</a>. Anywhere else, <a href="https://findahelpline.com">find a line near you</a>.</p>
-        <p class="small">Scripture is from the <a href="https://berean.bible">Berean Standard Bible</a>, which is in the public domain. You can copy it, print it and give it away, and we hope you do.</p>
+        <p class="small">Unless a page says otherwise, Scripture is from the <a href="https://berean.bible">Berean Standard Bible</a>, which is in the public domain. You can copy it, print it and give it away, and we hope you do.</p>
       </div>
     </footer>
     <script>import '../scripts/visits.js';</script>

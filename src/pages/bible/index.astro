@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { bibles } from '../../data/bibles.js';
+import { chapterUrl } from '../../lib/bible.js';
+const starts = [
+  ['John 1', 'Who is Jesus?'], ['Mark 1', 'His life, told quickly'], ['Luke 15', 'The son who came home'],
+  ['Psalm 23', 'For a hard day'], ['Romans 8', 'For when you feel condemned'], ['Genesis 1', 'The beginning']
+];
+---
+<Base title="Read the Bible online" description="Read the whole Bible free in the Berean Standard Bible or the Literal Standard Version. Switch between them on any chapter. No signup.">
+  <article class="wrap page">
+    <h1>Read it for yourself.</h1>
+    <p class="lead">Don’t take our word for it. The whole Bible is here in two English translations, and you can switch between them on any chapter.</p>
+    <div class="pair">
+      {Object.values(bibles).map(b => (
+        <section>
+          <h2>{b.name}</h2>
+          <p>{b.about}</p>
+          <p><a class="button" href={`/bible/${b.id}/`}>Read the {b.short}</a></p>
+        </section>
+      ))}
+    </div>
+    <section>
+      <h2>Not sure where to start?</h2>
+      <ul>{starts.map(([r, why]) => <li><a href={chapterUrl(r)}>{r}</a> <span class="quiet">{why}</span></li>)}</ul>
+    </section>
+    <p class="lead">Want to keep a copy? <a href="/bible/downloads/">Download either Bible</a> as a PDF, an EPUB or plain text.</p>
+  </article>
+</Base>
+<style>
+  .page { padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.8rem, 1.2rem + 6.6vw, 6.8rem); line-height: .92; margin-bottom: 1.6rem; }
+  section { margin-block: clamp(2.5rem, 6vw, 4rem); }
+  h2 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.7rem); margin-bottom: .9rem; }
+  .pair { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-block: clamp(2.5rem, 6vw, 4rem); }
+  .pair section { margin: 0; padding: 1.8rem; background: #fff; border-radius: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+  .pair h2 { margin: 0; }
+  .pair p:last-child { margin-top: auto; }
+  ul { display: grid; gap: .6rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  li a { display: inline-block; padding-block: .2rem; font-weight: 700; margin-right: .4rem; }
+</style>

@@ -6,6 +6,7 @@ This repository builds the public Astro site at https://stepforchrist.com/. Publ
 
 - Check git status and compare the current branch to the remote. Preserve concurrent edits. Stage exact public files.
 - Leave private channel media, unpublished work, local settings, tokens, generated Hosting files and unrelated Scripture cache files out of commits and the publishing directory.
+- src/data/bible and public/bible/files come from scripts/import-bibles.mjs. Never edit them by hand, and keep the LSV credit and license on every page that shows it.
 - Use the Berean Standard Bible for quotations. Keep Scripture in serif, commentary in sans and the words of Jesus in red. Give objections a fair reading. Cite primary sources and identify interpretation. Never invent publication or review dates.
 
 ## Changes and checks
