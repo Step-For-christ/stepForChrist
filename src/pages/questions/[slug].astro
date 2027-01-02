@@ -56,7 +56,7 @@ const schema = { '@context': 'https://schema.org', '@graph': [
       <Content components={{ Verse, J, Step, Pushbacks, Pushback, Compare, Help }} />
       <section class="sources">
         <h2>Check it yourself</h2>
-        <p>Each Bible quotation links to its chapter in the Berean Standard Bible.</p>
+        {entry.body.includes('<Verse') && <p>Each Bible quotation links to its chapter in the Literal Standard Version.{video && ' The video quotes the Berean Standard Bible.'}</p>}
         <ul>{sources.map(s => <li><a href={s.url}>{s.title}</a>{s.note && <span>{s.note}</span>}</li>)}</ul>
         <p>See something we missed? <a href="/about/#corrections">Send a correction</a>.</p>
       </section>

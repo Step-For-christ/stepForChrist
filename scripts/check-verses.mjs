@@ -1,45 +1,35 @@
-// Every Scripture quote on the site and in the channel kit must match the
-// Berean Standard Bible word for word. The build stops if one does not.
+// Every Scripture quote on the site must match the Literal Standard Version word
+// for word. The channel kit and its videos quote the Berean Standard Bible, so
+// those are checked against that. The build stops if one does not match.
 //
 //   <Verse r="John 8:58">…</Verse>   <Q r="Mark 2:7">…</Q>   in .astro and .mdx
 //   verse: { r: 'John 8:58', html: '…' }                     in src/data/days.js
 //   the seven full readings                                 in src/data/passages.json
 //   “…” (John 8:58), or the reference alone on the next line   in channel/*.md
 //
-// Use … to skip words inside a quote. Chapters are cached in data/bsb.
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+// Use … to skip words inside a quote. Both Bibles are in src/data/bible.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { bookNamed } from '../src/data/books.js';
+import { versesOf } from '../src/lib/bible.js';
 
 const root = new URL('..', import.meta.url).pathname;
-const cache = join(root, 'data/bsb');
-const BOOKS = Object.fromEntries(`Genesis GEN,Exodus EXO,Leviticus LEV,Numbers NUM,Deuteronomy DEU,Joshua JOS,Judges JDG,Ruth RUT,1 Samuel 1SA,2 Samuel 2SA,1 Kings 1KI,2 Kings 2KI,1 Chronicles 1CH,2 Chronicles 2CH,Ezra EZR,Nehemiah NEH,Esther EST,Job JOB,Psalm PSA,Psalms PSA,Proverbs PRO,Ecclesiastes ECC,Song of Solomon SNG,Isaiah ISA,Jeremiah JER,Lamentations LAM,Ezekiel EZK,Daniel DAN,Hosea HOS,Joel JOL,Amos AMO,Obadiah OBA,Jonah JON,Micah MIC,Nahum NAM,Habakkuk HAB,Zephaniah ZEP,Haggai HAG,Zechariah ZEC,Malachi MAL,Matthew MAT,Mark MRK,Luke LUK,John JHN,Acts ACT,Romans ROM,1 Corinthians 1CO,2 Corinthians 2CO,Galatians GAL,Ephesians EPH,Philippians PHP,Colossians COL,1 Thessalonians 1TH,2 Thessalonians 2TH,1 Timothy 1TI,2 Timothy 2TI,Titus TIT,Philemon PHM,Hebrews HEB,James JAS,1 Peter 1PE,2 Peter 2PE,1 John 1JN,2 John 2JN,3 John 3JN,Jude JUD,Revelation REV`
-  .split(',').map(s => [s.slice(0, s.lastIndexOf(' ')), s.slice(s.lastIndexOf(' ') + 1)]));
+const bible = Object.fromEntries(['bsb', 'lsv'].map(v => [v, JSON.parse(readFileSync(join(root, `src/data/bible/${v}.json`), 'utf8'))]));
 
+// The LSV marks a break in a line of poetry with ||. Quotes may leave it out.
 const clean = s => s.replace(/<[^>]+>/g, '').replace(/\{'?\s*'?\}/g, ' ').replace(/&nbsp;/g, ' ').replace(/&rsquo;/g, '’')
-  .replace(/["“”‘’']/g, '').replace(/[—–]/g, ' ').replace(/\s+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
+  .replace(/["“”‘’']/g, '').replace(/\|\|/g, ' ').replace(/[—–]/g, ' ').replace(/\s+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
 
-async function chapter(book, n) {
-  const file = join(cache, `${book}-${n}.json`);
-  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
-  const res = await fetch(`https://bible.helloao.org/api/BSB/${book}/${n}.json`);
-  if (!res.ok) throw Error(`Could not load ${book} ${n} (${res.status})`);
-  const data = await res.json();
-  const verses = {};
-  for (const v of data.chapter.content) if (v.type === 'verse')
-    verses[v.number] = v.content.map(x => typeof x === 'string' ? x : x.text ?? (x.lineBreak ? ' ' : '')).join(' ').replace(/\s+/g, ' ').trim();
-  mkdirSync(cache, { recursive: true });
-  writeFileSync(file, JSON.stringify(verses, null, 1));
-  return verses;
-}
-
-export async function check(reference, quote, whole) {
+export function check(version, reference, quote, whole) {
   const m = /^(.+?) (\d+):(\d+)(?:[–-](?:(\d+):)?(\d+))?$/.exec(reference.trim());
-  if (!m || !BOOKS[m[1]]) return `cannot read the reference "${reference}"`;
+  const id = m && bookNamed(m[1])?.id;
+  if (!id) return `cannot read the reference "${reference}"`;
   const [, book, ch, from, ch2, to = from] = m;
   const text = [];
   for (let c = +ch; c <= +(ch2 ?? ch); c++) {
-    const verses = await chapter(BOOKS[book], c);
+    if (!bible[version][id][c - 1]) return `${book} ${c} does not exist`;
+    const verses = versesOf(bible[version][id][c - 1]);
     const last = c === +(ch2 ?? ch) ? +to : Math.max(...Object.keys(verses));
     for (let v = c === +ch ? +from : 1; v <= last; v++) {
       if (!verses[v]) return `${book} ${c}:${v} does not exist`;
@@ -51,7 +41,7 @@ export async function check(reference, quote, whole) {
   if (whole && clean(quote) !== source) return 'is not the whole reading';
   for (const part of quote.split('…').map(clean).filter(Boolean)) {
     const found = source.indexOf(part, at);
-    if (found < 0) return `does not match the BSB\n      ours: ${part}\n      BSB:  ${source}`;
+    if (found < 0) return `does not match the ${version.toUpperCase()}\n      ours: ${part}\n      ${version.toUpperCase()}:  ${source}`;
     at = found + part.length;
   }
   return null;
@@ -87,10 +77,13 @@ for (const file of walk(join(root, 'channel'), /\.md$/)) {
   for (const m of text.matchAll(/“([^”]+)”\n((?:[1-3] )?[A-Z][a-z]+ \d+:\d+(?:[–-]\d+)?)$/gm)) quotes.push([file, m[2], m[1]]);
 }
 
+const counts = { lsv: 0, bsb: 0 };
 let bad = 0;
 for (const [file, r, quote] of quotes) {
-  const problem = await check(r, quote, file === readings);
+  const version = relative(root, file).startsWith('channel') ? 'bsb' : 'lsv';
+  const problem = check(version, r, quote, file === readings);
+  counts[version]++;
   if (problem) { bad++; console.error(`✗ ${relative(root, file)}  ${r}  ${problem}`); }
 }
 if (bad) { console.error(`\n${bad} of ${quotes.length} Scripture quotes need fixing.`); process.exit(1); }
-console.log(`All ${quotes.length} Scripture quotes match the BSB word for word.`);
+console.log(`All ${counts.lsv} Scripture quotes on the site match the LSV word for word${counts.bsb ? `, and all ${counts.bsb} in the channel kit match the BSB` : ''}.`);

@@ -2,7 +2,7 @@
 
 The website at [stepforchrist.com](https://stepforchrist.com): straight answers to hard questions about Jesus, with the actual verses. It goes with the YouTube channel [@step-for-christ](https://www.youtube.com/@step-for-christ).
 
-It’s a small static site made with [Astro](https://astro.build). Before every build, a script compares each Bible quote with the Berean Standard Bible and stops if a single word is off.
+It’s a small static site made with [Astro](https://astro.build). Before every build, a script compares each Bible quote with the Literal Standard Version and stops if a single word is off.
 
 ## Everyday commands
 
@@ -30,7 +30,7 @@ Once a Short is on YouTube, its video id can go in `src/data/site.js`. The site 
 
 ## The Bible reader
 
-Every chapter of both Bibles is a page: `/bible/bsb/john/3/`, `/bible/lsv/john/3/`. The text is in `src/data/bible/` and the downloads are in `public/bible/files/`. Don’t edit either by hand. To take in a publisher’s corrections, run `node scripts/import-bibles.mjs --files`. It compares every verse with the publisher’s own plain text and writes nothing for a Bible that differs.
+Every chapter of both Bibles is a page: `/bible/bsb/john/3/`, `/bible/lsv/john/3/`. The text is in `src/data/bible/` and the downloads are in `public/bible/files/`. Don’t edit either by hand. To take in a publisher’s corrections, run `node scripts/import-bibles.mjs --files`. It compares every verse with the publisher’s own plain text and writes nothing for a Bible that differs. After new LSV text, run `node scripts/passages.mjs` and `npm run guide` too, because the seven readings and the PDF come from it.
 
 The Worker in `edge/` caches `/bible/files/` at Cloudflare, because the free Firebase plan limits how much it sends each day. Deploy the Worker before a release that adds large downloads.
 
@@ -68,7 +68,7 @@ If a change goes wrong, open Hosting in the [Firebase console](https://console.f
 
 Node 24, and the Firebase command line tool for `npm run deploy`.
 
-The Bible text is the [Berean Standard Bible](https://berean.bible), which is public domain. The reader also offers the [Literal Standard Version](https://www.lsvbible.com), copyright © 2020 Covenant Press, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The fonts are open source.
+Quotations on the site are from the [Literal Standard Version](https://www.lsvbible.com), copyright © 2020 Covenant Press, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). We skip words only where you see …, leave out the || that marks poetry lines, and color the words of Jesus. The videos quote the [Berean Standard Bible](https://berean.bible), which is public domain. The reader offers both. The fonts are open source.
 
 ## Release checks
 

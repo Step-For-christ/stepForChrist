@@ -14,6 +14,6 @@ Request a public page with `Accept: text/markdown` for its Markdown version, or 
 
 ## Share a source
 
-Link to the original page listed in each Markdown document. Give the book, chapter, verse and translation for a Bible quotation. Our answers quote the Berean Standard Bible. The Literal Standard Version is copyright © 2020 Covenant Press, CC BY-SA 4.0. Distinguish quoted Scripture from commentary and identify contested interpretations as such. Use the references in each answer to check historical claims.
+Link to the original page listed in each Markdown document. Give the book, chapter, verse and translation for a Bible quotation. Our answers and the seven-day guide quote the Literal Standard Version. Our videos and their transcripts quote the Berean Standard Bible. The Literal Standard Version is copyright © 2020 Covenant Press, CC BY-SA 4.0. Distinguish quoted Scripture from commentary and identify contested interpretations as such. Use the references in each answer to check historical claims.
 
 For a correction, send the page URL and the source to [contact@stepforchrist.com](mailto:contact@stepforchrist.com).

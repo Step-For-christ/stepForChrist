@@ -2,7 +2,7 @@ import { bookNamed } from '../data/books.js';
 
 export const chapterPath = (version, book, chapter) => `/bible/${version}/${book.slug}/${chapter}/`;
 // "1 John 4:8-10" becomes a link to that verse in its chapter, so people can read around it.
-export function chapterUrl(reference, version = 'bsb') {
+export function chapterUrl(reference, version = 'lsv') {
   const [, name, chapter, verse] = /^(.+?) (\d+)(?::(\d+))?/.exec(reference);
   const book = bookNamed(name);
   if (!book) throw Error(`Unknown book in "${reference}"`);
@@ -13,6 +13,12 @@ export const isScripturePage = path => /^\/bible\/(?:bsb|lsv)\//.test(path);
 export const pretty = reference => reference.replace('-', '–');
 // Marks the words of Jesus in the strings kept in src/data.
 export const redLetters = html => html.replaceAll('<J>', '<span class="j">').replaceAll('</J>', '</span>');
+
+// One chapter from src/data/bible as { verse number: plain text }, without notes or red letters.
+export const versesOf = ({ blocks }) => Object.fromEntries(
+  blocks.map(block => block[1]).join(' ').replace(/<\/?J>|\{n\d+\}/g, '').split(/(?=\{\d+\})/)
+    .map(part => /^\{(\d+)\}([^]*)$/.exec(part)).filter(Boolean).map(([, n, text]) => [n, text.replace(/\s+/g, ' ').trim()])
+);
 
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 // Turns one block from src/data/bible into HTML. See scripts/import-bibles.mjs for the format.

@@ -7,6 +7,7 @@ import { decodeHTML, escapeUTF8 } from 'entities';
 import { parse, TEXT_NODE } from 'ultrahtml';
 import { querySelector, querySelectorAll } from 'ultrahtml/selector';
 import { site } from '../src/data/site.js';
+import { license } from '../src/data/bibles.js';
 import { isScripturePage } from '../src/lib/bible.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -89,7 +90,10 @@ function readPage(file) {
   const description = meta('meta[name="description"]');
   const body = markdown(querySelector(document, 'main'), url, title);
   const summary = body.includes(description) ? [] : [description];
-  const content = ['# ' + title, ...summary, '[Original page](' + url + ')', body].join('\n\n');
+  // The footer isn't copied, so pages that quote the LSV carry its credit here. Videos quote the BSB.
+  const credit = !path.startsWith('/watch/') && ['.verse', '.scripture', '.passage'].some(quote => querySelector(querySelector(document, 'main'), quote))
+    ? ['Scripture: [Literal Standard Version](https://www.lsvbible.com), copyright © 2020 Covenant Press, [CC BY-SA 4.0](' + license + '). Words in [brackets] were added by the translators.'] : [];
+  const content = ['# ' + title, ...summary, '[Original page](' + url + ')', body, ...credit].join('\n\n');
   const page = { path, url, md, title, description, content };
 
   if (/^\/questions\/[^/]+\/$/.test(path)) {
