@@ -14,9 +14,10 @@ export const pretty = reference => reference.replace('-', '–');
 // Marks the words of Jesus in the strings kept in src/data.
 export const redLetters = html => html.replaceAll('<J>', '<span class="j">').replaceAll('</J>', '</span>');
 
-// One chapter from src/data/bible as { verse number: plain text }, without notes or red letters.
+// One chapter from src/data/bible as { verse number: plain text }, without headings, notes or red letters.
+export const headings = ['s1', 's2', 'ms', 'r', 'qa'];
 export const versesOf = ({ blocks }) => Object.fromEntries(
-  blocks.map(block => block[1]).join(' ').replace(/<\/?J>|\{n\d+\}/g, '').split(/(?=\{\d+\})/)
+  blocks.filter(([kind]) => !headings.includes(kind)).map(([, text]) => text).join(' ').replace(/<\/?J>|\{n\d+\}/g, '').split(/(?=\{\d+\})/)
     .map(part => /^\{(\d+)\}([^]*)$/.exec(part)).filter(Boolean).map(([, n, text]) => [n, text.replace(/\s+/g, ' ').trim()])
 );
 

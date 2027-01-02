@@ -11,6 +11,7 @@
 //
 // In a block, {5} starts verse 5, {n2} refers to the second note and <J>…</J> holds
 // the words of Jesus. Kinds: p, q1, q2, li1, li2, qr (lines), s1, s2, ms, r, d, qa, pc.
+import { headings } from '../src/lib/bible.js';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -93,7 +94,6 @@ function respace(chapters, spaced) {
   });
 }
 
-const headings = ['s1', 's2', 'ms', 'r', 'qa'];
 function verses(chapters) {
   const out = new Map();
   chapters.forEach((c, i) => {
