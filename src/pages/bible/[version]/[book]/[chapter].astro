@@ -1,107 +1,27 @@
 ---
-import Base from '../../../../layouts/Base.astro';
-import BibleCredit from '../../../../components/BibleCredit.astro';
+import Reader from '../../../../components/Reader.astro';
 import bsb from '../../../../data/bible/bsb.json';
 import lsv from '../../../../data/bible/lsv.json';
 import { bibles } from '../../../../data/bibles.js';
-import { books } from '../../../../data/books.js';
-import { blockHtml, chapterPath } from '../../../../lib/bible.js';
+import { blockHtml, chapterPages } from '../../../../lib/bible.js';
 
-export function getStaticPaths() {
-  const order = books.flatMap(book => Array.from({ length: book.chapters }, (_, i) => ({ book, chapter: i + 1 })));
-  return Object.keys(bibles).flatMap(version => order.map(({ book, chapter }, i) => ({
-    params: { version, book: book.slug, chapter: String(chapter) }, props: { book, previous: order[i - 1], next: order[i + 1] }
-  })));
-}
+export const getStaticPaths = chapterPages;
 const { version } = Astro.params, chapter = +Astro.params.chapter;
-const { book, previous, next } = Astro.props;
-const bible = bibles[version];
+const { book } = Astro.props;
 const { blocks, notes } = ({ bsb, lsv })[version][book.id][chapter - 1];
-const name = `${book.one} ${chapter}`;
-const link = to => chapterPath(version, to.book, to.chapter);
-const label = to => `${to.book.one} ${to.chapter}`;
+const description = `Read ${book.one} ${chapter} in the ${bibles[version].name}, free online${version === 'bsb' ? ', with footnotes' : ''}. Move to any book or chapter, or compare translations.`;
 ---
-<Base title={`${name} (${bible.short})`} markdown={false} description={`Read ${name} in the ${bible.name}, free online${version === 'bsb' ? ', with footnotes' : ''}. Move to any book or chapter, or compare translations.`}>
-  <article class="wrap reader">
-    <header>
-      <h1>{name} <span class="quiet"><abbr title={bible.name}>{bible.short}</abbr></span></h1>
-      <nav class="tools" aria-label="Translation and chapter">
-        <p class="versions">{Object.values(bibles).map(b => <a href={chapterPath(b.id, book, chapter)} aria-current={b.id === version ? 'true' : undefined} data-version>{b.short}</a>)}</p>
-        <form class="go" data-version={version} hidden>
-          <label><span class="unseen">Book</span><select name="book">{books.map(b => <option value={b.slug} data-chapters={b.chapters} selected={b === book}>{b.name}</option>)}</select></label>
-          <label><span class="unseen">Chapter</span><select name="chapter">{Array.from({ length: book.chapters }, (_, i) => <option selected={i + 1 === chapter}>{i + 1}</option>)}</select></label>
-          <button class="button">Go</button>
-        </form>
-        <a class="all" href={`/bible/${version}/`}>All books</a>
-      </nav>
-    </header>
-    <div class="text">
-      {blocks.map(([kind, text]) => kind === 's1' ? <h2>{text}</h2>
-        : kind === 's2' ? <h3>{text}</h3>
-        : kind === 'b' ? <div class="b" />
-        : <p class={kind} lang={/[\u05d0-\u05ea]/.test(text) ? 'he' : undefined} set:html={blockHtml(text)} />)}
-    </div>
-    <nav class="turn" aria-label="Chapters">
-      {previous && <a rel="prev" href={link(previous)}><span aria-hidden="true">←</span> {label(previous)}</a>}
-      {next && <a rel="next" href={link(next)}>{label(next)} <span aria-hidden="true">→</span></a>}
-    </nav>
-    {notes.length > 0 && (
-      <section class="notes">
-        <h2>Footnotes</h2>
-        <ol>{notes.map(([verse, text], i) => <li id={`n${i + 1}`}><a href={`#r${i + 1}`}>{chapter}:{verse}</a> {text}</li>)}</ol>
-      </section>
-    )}
-    <div class="quiet credit"><BibleCredit version={version} /></div>
-  </article>
-</Base>
-<script>import '../../../../scripts/reader.js';</script>
-<style is:global>
-  .reader { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 5rem); }
-  .reader > * { max-width: 42rem; margin-inline: auto; }
-  .reader h1 { font-size: clamp(2.6rem, 1.4rem + 5vw, 5rem); }
-  .reader h1 span { font-size: .42em; letter-spacing: 0; }
-  .reader abbr { text-decoration: none; }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.1rem; margin-block: 1.4rem 2.2rem; padding-block: .9rem; border-block: 1px solid var(--line); }
-  .tools .versions { display: flex; }
-  .versions a { display: grid; place-items: center; min-height: 2.75rem; padding-inline: 1rem; background: #fff; font-weight: 700; text-decoration: none; }
-  .versions a:first-child { border-radius: 99px 0 0 99px; }
-  .versions a:last-child { border-radius: 0 99px 99px 0; }
-  .versions a[aria-current] { background: #04222c; color: #f4fbf9; }
-  .go:not([hidden]) { display: flex; gap: .5rem; }
-  .go label { min-width: 0; }
-  .go select { min-height: 2.75rem; width: 100%; max-width: 11rem; padding-inline: .6rem; border: 1px solid var(--quiet); border-radius: .5rem; background: #fff; color: inherit; font: inherit; font-size: 1rem; }
-  .go .button { min-height: 2.75rem; padding: .4rem 1.1rem; }
-  .tools .all { padding-block: .6rem; }
-
-  .reader .text { font: 400 1.32rem/1.68 var(--serif); overflow-wrap: break-word; }
-  .text h2 { margin: 2.2rem 0 .7rem; font-size: 1.5rem; line-height: 1.15; }
-  .text h3 { margin: 1.5rem 0 .5rem; font-size: 1.15rem; }
-  .text > :first-child { margin-top: 0; }
-  .text .p, .text .pc { margin-bottom: .8em; }
-  .text .pc { text-align: center; }
-  .text .q1, .text .li1 { padding-left: 2.2rem; text-indent: -2.2rem; }
-  .text .q2, .text .li2 { padding-left: 3.6rem; text-indent: -2.2rem; }
-  .text .qr { text-align: right; }
-  .text .b { height: .8em; }
-  .text .p + .q1, .text .p + .li1 { margin-top: -.3em; }
-  .text :is(.q1, .q2, .li1, .li2) + .p { margin-top: .8em; }
-  .text .d { margin-bottom: .6em; font-style: italic; }
-  .text .ms, .text .r { color: var(--quiet); font: 500 1rem/1.5 var(--sans); }
-  .text .r { margin: -.4rem 0 .8rem; }
-  .text .qa { margin-top: 1rem; font-weight: 700; }
-  .text .qa + .qa { margin-top: 0; font: 600 .9rem/1.5 var(--sans); color: var(--quiet); }
-  .text sup { margin-right: .25em; font: 650 .58em/0 var(--sans); color: var(--quiet); vertical-align: .55em; scroll-margin-top: 6rem; }
-  .text sup:target { padding: .25em .45em; border-radius: .3em; background: var(--dawn); color: #07272f; }
-  .text .note { padding: .1em .15em; font: italic 600 .55em/0 var(--sans); color: var(--quiet); vertical-align: .7em; text-decoration: none; }
-  .text .note:hover { text-decoration: underline; }
-
-  .turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; margin-block: 2.5rem; padding-block: 1rem; border-block: 1px solid var(--line); }
-  .turn a { padding-block: .5rem; font-weight: 700; }
-  .turn [rel="next"] { margin-left: auto; }
-  .notes h2 { font-size: 1.5rem; margin-bottom: .8rem; }
-  .notes ol { display: grid; gap: .5rem; font-size: 1rem; line-height: 1.5; }
-  .notes li:target { background: #fff; box-shadow: 0 0 0 .5rem #fff; border-radius: .1rem; }
-  .notes a { font-weight: 700; margin-right: .3rem; }
-  .reader .credit { margin-top: 2.2rem; font-size: 1rem; }
-  .credit p + p { margin-top: .6rem; }
-</style>
+<Reader {version} {chapter} {description} {...Astro.props}>
+  <div class="text">
+    {blocks.map(([kind, text]) => kind === 's1' ? <h2>{text}</h2>
+      : kind === 's2' ? <h3>{text}</h3>
+      : kind === 'b' ? <div class="b" />
+      : <p class={kind} lang={/[\u05d0-\u05ea]/.test(text) ? 'he' : undefined} set:html={blockHtml(text)} />)}
+  </div>
+  {notes.length > 0 && (
+    <section class="notes" slot="notes">
+      <h2>Footnotes</h2>
+      <ol>{notes.map(([verse, text], i) => <li id={`n${i + 1}`}><a href={`#r${i + 1}`}>{chapter}:{verse}</a> {text}</li>)}</ol>
+    </section>
+  )}
+</Reader>

@@ -32,6 +32,8 @@ Once a Short is on YouTube, its video id can go in `src/data/site.js`. The site 
 
 Every chapter of both Bibles is a page: `/bible/bsb/john/3/`, `/bible/lsv/john/3/`. The text is in `src/data/bible/` and the downloads are in `public/bible/files/`. Don’t edit either by hand. To take in a publisher’s corrections, run `node scripts/import-bibles.mjs --files`. It compares every verse with the publisher’s own plain text and writes nothing for a Bible that differs. After new LSV text, run `node scripts/passages.mjs` and `npm run guide` too, because the seven readings and the PDF come from it.
 
+Add `interlinear/` to a chapter’s address to see the Hebrew, Aramaic or Greek behind it. Those words are in `src/data/interlinear/` and come from `node scripts/import-interlinear.mjs`. Run it after every new Bible text. It stops if a verse has no words or an English phrase can’t be found. The BSB words are public domain. The LSV page uses STEPBible’s words under CC BY 4.0, so keep the credit, and don’t commit STEPBible’s own files.
+
 The Worker in `edge/` caches `/bible/files/` at Cloudflare, because the free Firebase plan limits how much it sends each day. Deploy the Worker before a release that adds large downloads.
 
 ## The channel folder

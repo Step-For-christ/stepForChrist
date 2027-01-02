@@ -1,6 +1,15 @@
-import { bookNamed } from '../data/books.js';
+import { bibles } from '../data/bibles.js';
+import { bookNamed, books } from '../data/books.js';
 
 export const chapterPath = (version, book, chapter) => `/bible/${version}/${book.slug}/${chapter}/`;
+export const interlinearPath = (...chapter) => `${chapterPath(...chapter)}interlinear/`;
+// Every chapter of both Bibles, for getStaticPaths.
+export function chapterPages() {
+  const order = books.flatMap(book => Array.from({ length: book.chapters }, (_, i) => ({ book, chapter: i + 1 })));
+  return Object.keys(bibles).flatMap(version => order.map(({ book, chapter }, i) => ({
+    params: { version, book: book.slug, chapter: String(chapter) }, props: { book, previous: order[i - 1], next: order[i + 1] }
+  })));
+}
 // "1 John 4:8-10" becomes a link to that verse in its chapter, so people can read around it.
 export function chapterUrl(reference, version = 'lsv') {
   const [, name, chapter, verse] = /^(.+?) (\d+)(?::(\d+))?/.exec(reference);

@@ -7,6 +7,7 @@ This repository builds the public Astro site at https://stepforchrist.com/. Publ
 - Check git status and compare the current branch to the remote. Preserve concurrent edits. Stage exact public files.
 - Leave private channel media, unpublished work, local settings, tokens, generated Hosting files and unrelated Scripture cache files out of commits and the publishing directory.
 - src/data/bible and public/bible/files come from scripts/import-bibles.mjs. Never edit them by hand, and keep the LSV credit and license on every page that shows it.
+- src/data/interlinear comes from scripts/import-interlinear.mjs, which also lists the verses the LSV starts at a different word. Run it after every new Bible text. Keep the STEPBible credit on the LSV interlinear, and never commit STEPBible's own files.
 - Use the Literal Standard Version for quotations on the site, word for word, brackets included. The videos quote the Berean Standard Bible, so their captions and transcripts do too. Explain LSV wording a newcomer could misread, such as “slander” for blasphemy. Keep Scripture in serif, commentary in sans and the words of Jesus in red. Give objections a fair reading. Cite primary sources and identify interpretation. Never invent publication or review dates.
 
 ## Changes and checks

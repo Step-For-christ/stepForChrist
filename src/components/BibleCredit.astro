@@ -1,7 +1,7 @@
 ---
 // Who made the text on this page, and how it may be used.
 import { bibles, license } from '../data/bibles.js';
-const { version } = Astro.props;
+const { version, interlinear = false } = Astro.props;
 const bible = bibles[version];
 ---
 {version === 'bsb'
@@ -10,3 +10,6 @@ const bible = bibles[version];
       <p>Scripture from the <a href={bible.home}>Literal Standard Version</a> (LSV), copyright © 2020 <a href="https://www.covenantpress.org">Covenant Press</a>, used under <a href={license}>CC BY-SA 4.0</a>. The words are unchanged.</p>
       <p>Words in [brackets] were added by the translators, and || marks a break in a line of poetry. The published file doesn’t mark the words of Jesus, so they aren’t red here.</p>
     </Fragment>}
+{interlinear && (version === 'bsb'
+  ? <p>The Hebrew, Aramaic and Greek words, and their links to the English, come from the <a href="https://berean.bible/downloads.htm">Berean translation tables</a>, also in the public domain.</p>
+  : <p>The Hebrew, Aramaic and Greek words, with their meanings and grammar, come from Tyndale House, Cambridge, and <a href="https://www.stepbible.org">STEPBible.org</a> (<a href="https://stepbible.github.io/STEPBible-Data/">source data</a>), used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We kept only the parts shown here, wrote out the grammar codes, chose the Textus Receptus where manuscripts differ, and matched the verses to the LSV’s numbering.</p>)}
