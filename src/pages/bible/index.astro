@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { bibles } from '../../data/bibles.js';
-import { chapterUrl } from '../../lib/bible.js';
+import { chapterUrl, interlinearPath } from '../../lib/bible.js';
+import { bookNamed } from '../../data/books.js';
 const starts = [
   ['John 1', 'Who is Jesus?'], ['Mark 1', 'His life, told quickly'], ['Luke 15', 'The son who came home'],
   ['Psalm 23', 'For a hard day'], ['Romans 8', 'For when you feel condemned'], ['Genesis 1', 'The beginning']
@@ -23,6 +24,10 @@ const starts = [
     <section>
       <h2>Not sure where to start?</h2>
       <ul>{starts.map(([r, why]) => <li><a href={chapterUrl(r)}>{r}</a> <span class="quiet">{why}</span></li>)}</ul>
+    </section>
+    <section>
+      <h2>See the Hebrew and Greek.</h2>
+      <p class="lead">Every chapter has an interlinear page with the original words, how they sound and what they mean. You don’t need to know either language. Try <a href={interlinearPath('bsb', bookNamed('Genesis'), 1)}>Genesis 1 in Hebrew</a> or <a href={interlinearPath('bsb', bookNamed('John'), 1)}>John 1 in Greek</a>.</p>
     </section>
     <p class="lead">Want to keep a copy? <a href="/bible/downloads/">Download either Bible</a> as a PDF, an EPUB or plain text.</p>
   </article>

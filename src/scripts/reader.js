@@ -8,7 +8,7 @@ book.addEventListener('change', () => {
 });
 form.addEventListener('submit', event => {
   event.preventDefault();
-  location.assign(`/bible/${form.dataset.version}/${book.value}/${chapter.value}/`);
+  location.assign(`/bible/${form.dataset.version}/${book.value}/${chapter.value}/${form.dataset.view}`);
 });
 // Keep the reader's verse when they switch translation.
 for (const link of document.querySelectorAll('a[data-version]')) {

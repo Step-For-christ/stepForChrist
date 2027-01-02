@@ -11,7 +11,7 @@ import { querySelectorAll as all, querySelector as one } from 'ultrahtml/selecto
 import { bibles } from '../src/data/bibles.js';
 import { books } from '../src/data/books.js';
 import { site, videos } from '../src/data/site.js';
-import { chapterPath, isScripturePage } from '../src/lib/bible.js';
+import { chapterPath, interlinearPath, isScripturePage, versesOf } from '../src/lib/bible.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = root + 'dist';
@@ -26,10 +26,12 @@ const unique = { title: new Set(), description: new Set(), heading: new Set() };
 
 for (const path of readdirSync(dist, { recursive: true }).sort()) {
   if (!/(^|\/)index\.html$/.test(path)) continue;
-  const document = parse(read('/' + path));
-  const ids = all(document, '[id]').map(n => n.attributes.id);
+  const html = read('/' + path);
+  // Interlinear pages are large. Parse each one when it is checked instead of keeping them all in memory.
+  const document = path.endsWith('/interlinear/index.html') ? undefined : parse(html);
+  const ids = document ? all(document, '[id]').map(n => n.attributes.id) : Array.from(html.matchAll(/<[^>]* id="([^"]+)"/g), m => m[1]);
+  pages.set('/' + path.slice(0, -'index.html'.length), { document, ids: new Set(ids), links: new Set() });
   assert.equal(new Set(ids).size, ids.length, path + ' repeats a fragment ID');
-  pages.set('/' + path.slice(0, -'index.html'.length), { document, ids, links: new Set() });
 }
 for (const path of ['/', '/about/', '/first-steps/', '/become-a-christian/', '/questions/', '/privacy/'])
   assert(pages.has(path), 'Missing public page ' + path);
@@ -42,7 +44,7 @@ function checkLink(href, from) {
   assert.equal(dest.origin, site.url, 'Wrong origin for ' + href);
   const target = pages.get(dest.pathname);
   if (target) {
-    if (dest.hash) assert(target.ids.includes(decodeURIComponent(dest.hash.slice(1))), from + ' → ' + href);
+    if (dest.hash) assert(target.ids.has(decodeURIComponent(dest.hash.slice(1))), from + ' → ' + href);
   } else {
     const file = statSync(dist + dest.pathname, { throwIfNoEntry: false });
     assert(file?.isFile() && file.size, 'Missing asset or page: ' + from + ' → ' + href);
@@ -50,7 +52,32 @@ function checkLink(href, from) {
   return dest.pathname;
 }
 
-for (const [path, { document, links }] of pages) {
+const interlinear = Object.fromEntries(Object.keys(bibles).map(version => [version, {
+  text: JSON.parse(readFileSync(root + 'src/data/bible/' + version + '.json', 'utf8')),
+  words: JSON.parse(readFileSync(root + 'src/data/interlinear/' + version + '.json', 'utf8'))
+}]));
+// The English must be the exact imported verse, and every original word must appear under it in order.
+function checkInterlinear(path, document) {
+  const [, , version, slug, n] = path.split('/');
+  const book = books.find(b => b.slug === slug), { text, words: data } = interlinear[version];
+  const expected = versesOf(text[book.id][n - 1]), found = data.text[book.id][n - 1];
+  const shown = one(document, '.verses').children;
+  assert.deepEqual(shown.map(div => words(one(div, 'sup'))), Object.keys(expected), path + ' verses');
+  for (const div of shown) {
+    const [english, list] = div.children, verse = words(one(english, 'sup'));
+    assert.equal(words(english), verse + expected[verse], path + ' verse ' + verse);
+    const forms = version === 'bsb' ? found[verse][0] : found[verse];
+    assert.deepEqual(list ? all(list, 'b').map(words) : [], forms.map(f => data.forms[f][0]), path + ' words of verse ' + verse);
+    if (version === 'bsb') {
+      const linked = all(english, 'a').flatMap(a => a.attributes['data-words']?.split(' ') ?? [a.attributes.href.slice(1)]);
+      sameMembers(linked, found[verse][1].flatMap((p, i) => p < 0 ? [] : ['w' + verse + '-' + (i + 1)]), path + ' links of verse ' + verse);
+    }
+  }
+}
+
+for (const [path, { document: kept, links }] of pages) {
+  const document = kept ?? parse(read(path + 'index.html'));
+  if (!kept) checkInterlinear(path, document);
   const single = selector => {
     const matches = all(document, selector);
     assert.equal(matches.length, 1, path + ' needs exactly one ' + selector);
@@ -172,6 +199,7 @@ for (const version of Object.keys(bibles)) {
   for (const book of books) for (let n = 1; n <= book.chapters; n++) {
     const path = chapterPath(version, book, n);
     chapterPages.push(path);
+    assert(pages.has(interlinearPath(version, book, n)), 'Missing interlinear for ' + path);
     assert(pages.has(path), 'Missing ' + path);
     const { document } = pages.get(path);
     const { blocks, notes } = text[book.id][n - 1];

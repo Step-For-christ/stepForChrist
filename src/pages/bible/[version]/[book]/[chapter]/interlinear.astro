@@ -1,0 +1,58 @@
+---
+// Each verse with the Hebrew, Aramaic or Greek words behind it. It works without JavaScript:
+// English words link to their card, and a card opens to show its grammar.
+import Reader from '../../../../../components/Reader.astro';
+import bsb from '../../../../../data/bible/bsb.json';
+import lsv from '../../../../../data/bible/lsv.json';
+import bsbWords from '../../../../../data/interlinear/bsb.json';
+import lsvWords from '../../../../../data/interlinear/lsv.json';
+import { bibles } from '../../../../../data/bibles.js';
+import { chapterPages } from '../../../../../lib/bible.js';
+import { interlinearVerses } from '../../../../../lib/interlinear.js';
+
+export const getStaticPaths = chapterPages;
+const { version } = Astro.params, chapter = +Astro.params.chapter;
+const { book } = Astro.props, old = book.testament === 'Old';
+const { html, aramaic, hebrew } = interlinearVerses(({ bsb, lsv })[version][book.id][chapter - 1], ({ bsb: bsbWords, lsv: lsvWords })[version], book.id, chapter, old);
+const language = !old ? 'Greek' : aramaic ? hebrew ? 'Hebrew and Aramaic' : 'Aramaic' : 'Hebrew';
+const description = version === 'bsb'
+  ? `${book.one} ${chapter} in the ${bibles.bsb.name} with the ${language} behind it. Tap an English word to find the original, its sound and its grammar.`
+  : `${book.one} ${chapter} in the ${bibles.lsv.name}, with the ${language} words, their sounds, meanings and grammar under each verse.`;
+---
+<Reader {version} {chapter} {description} interlinear {...Astro.props}>
+  <div class="how">
+    {version === 'bsb'
+      ? <p>Tap an English word to find the {language} behind it. Tap a {language} word to see its Strong’s number and grammar.</p>
+      : <p>The {language} words are under each verse. Tap one to see its Strong’s number and grammar. The short meanings come from STEPBible, not from the LSV.</p>}
+    {old ? <p>{language} {language.includes(' and ') ? 'read' : 'reads'} from right to left.{version === 'lsv' && ' In the sounds, a capital letter marks the syllable to stress.'}</p>
+      : version === 'lsv' && <p>Where Greek manuscripts differ, this shows the Textus Receptus, the traditional text behind the King James Version.</p>}
+  </div>
+  <div class="verses" set:html={html} />
+</Reader>
+<style is:global>
+  @font-face { font-family: "Original"; src: url("@fontsource/gentium-book-plus/files/gentium-book-plus-greek-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+  @font-face { font-family: "Original"; src: url("@fontsource/gentium-book-plus/files/gentium-book-plus-greek-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+1F00-1FFF; }
+  @font-face { font-family: "Original"; src: url("@fontsource/gentium-book-plus/files/gentium-book-plus-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+  .interlinear > * { max-width: 56rem; }
+  .how { margin-bottom: 2.2rem; font-size: 1.05rem; }
+  .how p + p { margin-top: .4rem; }
+  .verses > div { padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .verses p { font: 400 1.4rem/1.6 var(--serif); max-width: 42rem; }
+  .verses sup { margin-right: .3em; font: 650 .58em/0 var(--sans); color: var(--quiet); vertical-align: .55em; scroll-margin-top: 6rem; }
+  .verses p a { text-decoration: underline dotted var(--quiet) .06em; text-underline-offset: .24em; }
+  .verses p a:hover { text-decoration-style: solid; }
+  .verses p a.on { background: var(--dawn); color: #07272f; text-decoration: none; border-radius: .2rem; box-shadow: 0 0 0 .12em var(--dawn); }
+  .verses p a.on .j { color: inherit; }
+  .verses ol { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; margin-top: 1rem; }
+  .verses li { direction: ltr; max-width: 100%; background: #fff; border-radius: .6rem; text-align: center; scroll-margin-block: 6rem; }
+  .verses li.on, .verses li:target { background: var(--dawn); color: #07272f; }
+  .verses summary { display: grid; justify-items: center; padding: .45rem .8rem .55rem; cursor: pointer; list-style: none; border-radius: .6rem; }
+  .verses summary::-webkit-details-marker { display: none; }
+  .verses b { font: 400 1.6rem/1.5 "Original", var(--serif); }
+  .verses i { font: 400 1rem/1.3 "Gentium Book Plus", "Original", serif; color: var(--quiet); }
+  .verses summary span { font-weight: 650; font-size: 1rem; line-height: 1.3; }
+  .verses summary .none { font-weight: 400; color: var(--quiet); }
+  .verses small { display: block; max-width: 15rem; margin-inline: auto; padding: .5rem .8rem .7rem; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.4; }
+  .verses :is(li.on, li:target) :is(i, .none) { color: inherit; }
+</style>
+<script>import '../../../../../scripts/interlinear.js';</script>
