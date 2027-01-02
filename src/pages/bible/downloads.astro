@@ -1,0 +1,33 @@
+---
+import { statSync } from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import { bibles, license } from '../../data/bibles.js';
+const size = file => `${(statSync(`public${file}`).size / 1e6).toFixed(1)} MB`;
+const { bsb, lsv } = bibles;
+---
+<Base title="Download the Bible free" description="Download the Berean Standard Bible or the Literal Standard Version as a free PDF, EPUB or plain text file. No signup or email needed.">
+  <article class="wrap page">
+    <h1>Take it with you.</h1>
+    <p class="lead">Both Bibles are free to download. These are the publishers’ files, and we haven’t changed them.</p>
+    {[bsb, lsv].map(b => (
+      <section id={b.id}>
+        <h2>{b.name}</h2>
+        <p>{b.about}</p>
+        <ul>{b.files.map(f => <li><a class="button" href={f.file} download>{f.type} <span>{size(f.file)}</span></a></li>)}</ul>
+        {b === bsb
+          ? <p class="quiet"><strong>License:</strong> the <a href={b.home}>Berean Standard Bible</a> is in the public domain. Copy it, print it and give it away.</p>
+          : <p class="quiet"><strong>License:</strong> Literal Standard Version (LSV), copyright © 2020 <a href="https://www.covenantpress.org">Covenant Press</a>, shared under <a href={license}>CC BY-SA 4.0</a>. You may copy and share it if you credit Covenant Press. If you change it, say so and share your version under the same license.</p>}
+      </section>
+    ))}
+    <p class="quiet">The PDF is best for printing. The EPUB opens in Apple Books, Google Play Books and most e-readers. Plain text is for searching, or for building something of your own.</p>
+  </article>
+</Base>
+<style>
+  .page { padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.8rem, 1.2rem + 6.6vw, 6.8rem); line-height: .92; margin-bottom: 1.6rem; }
+  section { margin-block: clamp(2.5rem, 6vw, 4rem); max-width: 48rem; }
+  h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem); margin-bottom: 1rem; }
+  ul { display: flex; flex-wrap: wrap; gap: .8rem; margin-block: 1.5rem; }
+  .button span { margin-left: .6rem; font-weight: 450; }
+  .page > .quiet { max-width: var(--measure); }
+</style>

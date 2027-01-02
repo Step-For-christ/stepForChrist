@@ -1,0 +1,43 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BibleCredit from '../../../components/BibleCredit.astro';
+import { bibles } from '../../../data/bibles.js';
+import { books } from '../../../data/books.js';
+import { chapterPath } from '../../../lib/bible.js';
+export const getStaticPaths = () => Object.keys(bibles).map(version => ({ params: { version } }));
+const { version } = Astro.params;
+const bible = bibles[version], other = bibles[version === 'bsb' ? 'lsv' : 'bsb'];
+---
+<Base title={`${bible.name} (${bible.short})`} markdown={false} description={`Every book and chapter of the ${bible.name}, free to read online. Choose a book to begin, or switch to the ${other.short}.`}>
+  <article class="wrap page">
+    <h1>{bible.name}</h1>
+    <p class="lead">{bible.about} <a href={`/bible/${other.id}/`}>Read the {other.short} instead</a>.</p>
+    {['Old', 'New'].map(testament => (
+      <section>
+        <h2>{testament} Testament</h2>
+        <div class="books">
+          {books.filter(b => b.testament === testament).map(book => (
+            <details name="book">
+              <summary>{book.name}</summary>
+              <ol>{Array.from({ length: book.chapters }, (_, i) => <li><a href={chapterPath(version, book, i + 1)} aria-label={`${book.one} ${i + 1}`}>{i + 1}</a></li>)}</ol>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+    <div class="quiet credit"><BibleCredit version={version} /></div>
+  </article>
+</Base>
+<style>
+  .page { padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.6rem, 1.2rem + 5.6vw, 5.8rem); line-height: .93; margin-bottom: 1.4rem; }
+  section { margin-block: clamp(2.5rem, 6vw, 4rem); }
+  h2 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.7rem); margin-bottom: 1rem; }
+  .books { columns: 18rem; column-gap: 2.5rem; }
+  details { break-inside: avoid; border-top: 1px solid var(--line); }
+  summary { padding-block: .7rem; font-weight: 650; cursor: pointer; }
+  ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.9rem, 1fr)); gap: .3rem; padding-bottom: 1rem; }
+  ol a { display: grid; place-items: center; min-height: 2.75rem; background: #fff; border-radius: .5rem; text-decoration: none; }
+  ol a:hover { background: var(--dawn); }
+  .credit { max-width: var(--measure); font-size: 1rem; }
+</style>

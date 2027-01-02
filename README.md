@@ -24,8 +24,15 @@ npm run deploy       # build, then put the changes live (needs access to the Fir
 | What we believe, how AI is used | `src/pages/about.astro` |
 | Colors and type | `src/styles/global.css` |
 | How verses are checked | `scripts/check-verses.mjs` |
+| The Bible reader and downloads | `src/pages/bible/`, `src/data/bibles.js` |
 
 Once a Short is on YouTube, its video id can go in `src/data/site.js`. The site then plays it from YouTube instead of from `public/video/`.
+
+## The Bible reader
+
+Every chapter of both Bibles is a page: `/bible/bsb/john/3/`, `/bible/lsv/john/3/`. The text is in `src/data/bible/` and the downloads are in `public/bible/files/`. Don’t edit either by hand. To take in a publisher’s corrections, run `node scripts/import-bibles.mjs --files`. It compares every verse with the publisher’s own plain text and writes nothing for a Bible that differs.
+
+The Worker in `edge/` caches `/bible/files/` at Cloudflare, because the free Firebase plan limits how much it sends each day. Deploy the Worker before a release that adds large downloads.
 
 ## The channel folder
 
@@ -61,7 +68,7 @@ If a change goes wrong, open Hosting in the [Firebase console](https://console.f
 
 Node 24, and the Firebase command line tool for `npm run deploy`.
 
-The Bible text is the [Berean Standard Bible](https://berean.bible), which is public domain. The fonts are open source.
+The Bible text is the [Berean Standard Bible](https://berean.bible), which is public domain. The reader also offers the [Literal Standard Version](https://www.lsvbible.com), copyright © 2020 Covenant Press, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The fonts are open source.
 
 ## Release checks
 

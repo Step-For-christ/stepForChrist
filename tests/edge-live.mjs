@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
+import {isScripturePage} from '../src/lib/bible.js';
 
 const origin = process.env.SFC_PREVIEW || 'https://stepforchrist.com';
 const preview = origin !== 'https://stepforchrist.com';
 if (preview) assert.match(origin, /^https:\/\/stepforchrist-markdown\.[a-z0-9-]+\.workers\.dev$/);
 const read = path => readFileSync('dist'+path);
-const paths = [...read('/sitemap-0.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+const paths = [...read('/sitemap-0.xml').toString().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).filter(p => !isScripturePage(p));
 let checks=0;
 async function get(path,accept,method='GET',headers={}) {
   for (let attempt=1; attempt<=3; attempt++) {

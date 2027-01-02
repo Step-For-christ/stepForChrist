@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {isScripturePage} from '../src/lib/bible.js';
 const live = process.argv.includes('--live');
 const origin = live ? 'https://stepforchrist.com' : 'http://127.0.0.1:5127';
 const files = readdirSync('dist', {recursive: true, withFileTypes: true})
@@ -32,11 +33,12 @@ async function check(file, path, missing = false) {
   if (file.startsWith('_astro/')) assert.match(cache, /immutable/);
   if (file === 'version.txt') assert.equal(body.toString().trim(), version);
   if (path.endsWith('/')) {
+    assert.match(res.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
+    assert(body.toString().includes('href="https://stepforchrist.com' + path + '"'));
+    if (isScripturePage(path)) return;
     const md = path === '/' ? '/home.md' : path.slice(0, -1) + '.md';
     assert(files.includes(md.slice(1)), 'Missing Markdown file');
     assert(res.headers.get('link')?.includes('<' + md + '>'), 'Missing HTTP Link');
-    assert.match(res.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
-    assert(body.toString().includes('href="https://stepforchrist.com' + path + '"'));
   }
   if (file.endsWith('.md')) {
     assert(body.toString().startsWith('# '));
@@ -60,5 +62,5 @@ async function run() {
     catch (error) { throw new Error(item[1] + ': ' + error.message, {cause: error}); }
   }
 }
-await Promise.all(Array.from({length: 4}, run));
+await Promise.all(Array.from({length: live ? 6 : 16}, run));
 console.log('Passed ' + checks.length + ' Hosting checks on ' + origin);
